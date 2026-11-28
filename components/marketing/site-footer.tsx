@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Mail, MessageSquareText, Phone, Star } from 'lucide-react';
+import { CalendarClock, Mail, MessageSquareText, Phone, Send, Star } from 'lucide-react';
 import { advisor, compliance, contactHrefs, nav, profiles, site } from '@/lib/site';
 import { planStates } from '@/lib/states';
 import { getLocationLanding, locationLandings } from '@/lib/locations';
@@ -126,6 +126,29 @@ export function SiteFooter() {
                     The mailto target is unchanged. */}
                 Email {advisor.firstName}
               </a>
+            </li>
+            {/*
+              The contact page (form, how we can talk, what to have ready) was
+              linked from only 3 of 115 pages, so nobody reached it from inside
+              the site. It belongs with the other ways to reach him.
+            */}
+            <li>
+              <Link
+                href="/contact"
+                className="flex min-h-touch items-center gap-2.5 text-base text-ink-soft hover:text-navy"
+              >
+                <Send className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Send a message
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/book"
+                className="flex min-h-touch items-center gap-2.5 text-base text-ink-soft hover:text-navy"
+              >
+                <CalendarClock className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Book a time
+              </Link>
             </li>
             <li>
               <a

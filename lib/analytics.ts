@@ -92,7 +92,40 @@ function pagePath(): string {
  * visitor's ZIP, phone number or MBI to a vendor is not, and this audience
  * makes that PHI rather than a theoretical worry.
  */
+/**
+ * True on a browser that has opted out as internal traffic by visiting any
+ * page with ?internal=on (undo with ?internal=off). Set by the inline script
+ * in app/layout.tsx, which also tags Google Analytics with
+ * traffic_type=internal so GA4's Internal traffic filter can drop it.
+ * Internal browsers send nothing to Vercel Analytics and no conversions.
+ */
+function isInternal(): boolean {
+  try {
+    return window.localStorage.getItem('aegis_internal') === '1';
+  } catch {
+    return false;
+  }
+}
+
+type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
+
+/**
+ * One Google Analytics 4 event. Same PII guard as emit(); ids and enums only.
+ *
+ * Only the two conversion events below go to GA4. Everything else stays in
+ * Vercel Analytics, so a GA4 report of these names means real outcomes.
+ */
+function emitGa4(event: string, props: Record<string, Primitive>) {
+  if (findPiiViolation(props) || isInternal()) return;
+  try {
+    (window as GtagWindow).gtag?.('event', event, props);
+  } catch {
+    // Blocked script or not loaded yet: never break the page over it.
+  }
+}
+
 function emit(event: string, props?: Record<string, Primitive>) {
+  if (isInternal()) return;
   const violation = findPiiViolation(props);
 
   if (violation) {
@@ -176,6 +209,26 @@ export function trackFormSubmit(
     // One token from FOUND_VIA (lib/ai-sources.ts), never free text.
     found_via: detail?.foundVia || 'unspecified',
   });
+
+  /*
+    ── The two GA4 conversions ────────────────────────────────────────────
+    This function is only ever called after the server accepted the form
+    (res.ok), so each event below means one real, stored submission. One
+    event per submission, never both:
+
+      generate_lead    a lead form was submitted and saved (contact form,
+                       homepage capture, landing pages, deadline reminders,
+                       article review request).
+      booking_request  the /book details were saved and the calendar opened.
+                       Picking the slot happens inside Google's calendar,
+                       a cross-origin frame that reports nothing back, so a
+                       confirmed appointment cannot be seen from this page.
+  */
+  if (detail?.intent === 'booking') {
+    emitGa4('booking_request', { form_id: formId });
+  } else {
+    emitGa4('generate_lead', { form_id: formId, intent: detail?.intent ?? 'unspecified' });
+  }
 }
 
 /**

@@ -80,7 +80,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'G-VW5X8553VN');
+              var aegisInternal = false;
+              try {
+                var flag = new URLSearchParams(location.search).get('internal');
+                if (flag === 'on') localStorage.setItem('aegis_internal', '1');
+                if (flag === 'off') localStorage.removeItem('aegis_internal');
+                aegisInternal = localStorage.getItem('aegis_internal') === '1';
+              } catch (e) {}
+              gtag('config', 'G-VW5X8553VN', aegisInternal ? { traffic_type: 'internal' } : {});
             `,
           }}
         />
