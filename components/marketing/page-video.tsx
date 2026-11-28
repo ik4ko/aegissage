@@ -46,12 +46,18 @@ export function PageVideo({
         title={video.title}
         caption={video.description}
         where={path}
+        poster
       />
       {video.transcript ? (
         <details className="-mt-6 mb-10 rounded-xl border border-line bg-paper px-5 py-4">
           <summary className="cursor-pointer text-base font-semibold text-navy">
             Read the transcript
           </summary>
+          <p className="mt-3 text-sm text-ink-faint">
+            {video.transcriptSource === 'platform-captions'
+              ? 'Transcript from YouTube\u2019s captions for this video.'
+              : 'Transcript provided by Erekle.'}
+          </p>
           <div className="mt-3 space-y-3 text-base leading-relaxed text-ink-soft">
             {video.transcript
               .split(/\n{2,}/)

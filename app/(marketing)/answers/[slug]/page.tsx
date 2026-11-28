@@ -90,7 +90,10 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
         data={speakableJsonLd({
           url: `${site.url}${article.href}`,
           name: article.title,
-          cssSelector: ['.article-body > p:first-of-type', '.article-body h2 + p'],
+          // The short answer only: every answer page opens with it, in one
+          // paragraph, before any heading. That is what a voice assistant
+          // should read aloud; section leads are context, not the answer.
+          cssSelector: ['.article-body > p:first-of-type'],
         })}
       />
       <ArticleLayout
