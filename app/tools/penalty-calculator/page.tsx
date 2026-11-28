@@ -7,7 +7,12 @@ import { breadcrumbJsonLd } from '@/lib/seo';
 import { COSTS_YEAR } from '@/lib/medicare-costs';
 import { site } from '@/lib/site';
 
-const TITLE = 'Medicare late enrollment penalty calculator';
+/*
+  Search Console, Aug 27 to Nov 26 2026: 320 impressions, 0 clicks, position
+  62.4; top queries 'medicare part b premium penalty calculator' (132) and
+  'medicare penalty calculator' (65). The tool estimates both penalties.
+*/
+const TITLE = 'Medicare Part B and Part D penalty calculator';
 // ~150 chars: Google truncates a search-result description around there.
 const DESCRIPTION =
   'Estimate the Part B and Part D late enrollment penalties in plain dollars, using the current CMS figures. No signup, no email, nothing sent anywhere.';
