@@ -138,6 +138,12 @@ export type LocationLanding = {
   localHelp?: LocalResource[];
   /** Exactly three answer slugs (content/answers). Town pages only. */
   relatedAnswers?: [string, string, string];
+  /**
+   * Search-result <title>, when the default "Medicare in {name}" does not
+   * match what people actually search. Set only from Search Console query
+   * data (see the note on each entry). The H1 stays `headline`.
+   */
+  seoTitle?: string;
   /** Page <h1>. Deliberately not "Medicare in {name}" on every page. */
   headline: string;
   /** Lede paragraph. Shown on the page; NOT used as the meta description. */
@@ -162,6 +168,8 @@ export const locationLandings: LocationLanding[] = [
   // ── Bergen County ───────────────────────────────────────────────────────
   {
     slug: 'bergen-county',
+    /* Search Console, Aug 27 to Nov 26 2026: 243 impressions, 0 clicks, position 25.6; queries are 'local/licensed/independent medicare broker/advisor/agent bergen county nj'. */
+    seoTitle: 'Independent Medicare broker in Bergen County, NJ',
     metaDescription:
       'Independent Medicare help in Bergen County, NJ. Plan availability is set county by county — here is what that means for your doctors, and how to reach Erekle.',
     name: 'Bergen County',
@@ -224,6 +232,8 @@ export const locationLandings: LocationLanding[] = [
   // ── New Jersey ──────────────────────────────────────────────────────────
   {
     slug: 'new-jersey',
+    /* Search Console, Aug 27 to Nov 26 2026: 102 impressions, 0 clicks, position 39.1; top query 'new jersey medicare'. */
+    seoTitle: 'New Jersey Medicare help, county by county',
     metaDescription:
       'Medicare in New Jersey, explained plainly. All 21 counties behave as separate plan markets, and the Medigap window runs on the federal clock.',
     name: 'New Jersey',
@@ -271,6 +281,8 @@ export const locationLandings: LocationLanding[] = [
   // ── New York City ───────────────────────────────────────────────────────
   {
     slug: 'new-york-city',
+    /* Search Console, Aug 27 to Nov 26 2026: 432 impressions, 2 clicks, position 34.1; top queries 'medicare near me', 'medicare nyc', 'medicare new york'. */
+    seoTitle: 'Medicare in NYC: help in all five boroughs',
     metaDescription:
       'Medicare in New York City, explained plainly. Each borough is its own county for plan availability, and the Medigap rules differ from New Jersey.',
     name: 'New York City',
@@ -317,6 +329,8 @@ export const locationLandings: LocationLanding[] = [
   // ── Philadelphia ────────────────────────────────────────────────────────
   {
     slug: 'philadelphia',
+    /* Search Console, Aug 27 to Nov 26 2026: 401 impressions, 0 clicks, position 17.9; top queries 'medicare broker philadelphia', 'medicare insurance broker philadelphia pa', 'philadelphia medicare agent'. */
+    seoTitle: 'Philadelphia Medicare broker, by phone or video',
     metaDescription:
       'Medicare in Philadelphia, explained plainly. The city and the county cover identical ground — which changes the moment you cross into a neighboring county.',
     name: 'Philadelphia',
@@ -1050,6 +1064,8 @@ export const locationLandings: LocationLanding[] = [
   // ── West New York (Hudson) ──────────────────────────────────────────────
   {
     slug: 'west-new-york',
+    /* Search Console, Aug 27 to Nov 26 2026: 96 impressions, 0 clicks, position 15.3; queries mix up West New York with New York State, so the title names New Jersey. */
+    seoTitle: 'Medicare in West New York, NJ (Hudson County)',
     metaDescription:
       'Medicare help in West New York, NJ. Turning 65, the sign-up windows, and how to check your doctors before you choose a plan.',
     name: 'West New York',
@@ -1357,7 +1373,7 @@ export function locationMetadata(slug: string): Metadata {
   if (!location) return {};
 
   const path = `/medicare-${location.slug}`;
-  const title = `Medicare in ${location.name}`;
+  const title = location.seoTitle ?? `Medicare in ${location.name}`;
   const ogImage =
     `${site.url}/api/og?title=${encodeURIComponent(title)}` +
     `&kicker=${encodeURIComponent(location.region)}` +
