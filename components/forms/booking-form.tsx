@@ -22,7 +22,7 @@ import { PartsABField } from './parts-ab-field';
  *
  *  Booking used to go straight to calendar.app.google, which produced no
  *  contacts row, no alert and no attribution for the highest-intent action on
- *  the site. Eric found out someone had booked by looking at his own calendar.
+ *  the site. Erekle found out someone had booked by looking at his own calendar.
  *
  *  ── The calendar opens OVER this page, it does not replace it ────────────
  *  Recording the lead fixed the data problem and left a second one. Submitting

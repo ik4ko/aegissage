@@ -296,7 +296,6 @@ export const profiles = {
   x: 'https://x.com/AegisSage',
   nextdoor: 'https://nextdoor.com/page/aegis-sage-medicare-edgewater-nj',
   bingPlaces: '',
-  appleBusinessConnect: '',
   yelp: '',
   bbb: '',
   patch: '',
@@ -368,9 +367,9 @@ export const compliance = {
  * counted.
  *
  * ── The rule (set by Erekle, Nov 15 2026) ─────────────────────────────────
- *  0. Sunfire, with "Appointed Only" switched ON, for the plan year being
+ *  0. Sunfire ("Appointed Only" switched ON) or Connect4Insurance, for the plan year being
  *     sold. Count organizations and products shown for the area's ZIP.
- *  1. Every count comes from a dated Sunfire recount. Never guessed, rounded,
+ *  1. Every count comes from a dated recount (Sunfire or Connect4Insurance). Never guessed, rounded,
  *     incremented by hand, carried over from a previous year, or inferred
  *     from a carrier list.
  *  2. MEDICARE ADVANTAGE AND PART D PRODUCTS ONLY, from organizations Erekle
@@ -398,7 +397,7 @@ export const compliance = {
 export type TpmoAreaCount = {
   organizationCount: number;
   productCount: number;
-  /** ISO date of the Sunfire recount: 'YYYY-MM-DD' or 'YYYY-MM'. */
+  /** ISO date of the recount: 'YYYY-MM-DD' or 'YYYY-MM'. */
   countDate: string;
   /** Where the numbers came from, for the next person to re-pull them. */
   source: string;
@@ -423,18 +422,21 @@ export const TPMO_FALLBACK_SCOPE = 'Bergen County, NJ';
 
 export const tpmoCountsByArea: Record<TpmoAreaKey, TpmoAreaCount | null> = {
   /*
-    Recounted by Erekle in Sunfire on 2026-11-16, plan year 2027, "Appointed
-    Only" on, ZIP 07020. Organizations: Aetna, Clover, Humana,
+    Recounted by Erekle on 2026-11-26 in Connect4Insurance, plan year 2027,
+    ZIP 07020 (Bergen County). Organizations: Aetna, Clover, Humana,
     UnitedHealthcare, Wellpoint.
 
-    31 = 25 MA/MAPD + 5 SNP + 1 PDP. Erekle confirmed 31 on Nov 16 2026.
+    37 = 25 MA-PD + 6 MA-only + 5 SNP + 1 PDP. The 34 Medicare Supplement
+    products are NOT counted (Medigap is never in the TPMO number).
+    Supersedes the Nov 16 Sunfire count of 31, which left out the 6 MA-only
+    plans. Erekle confirmed 37 on Nov 26 2026.
   */
   'bergen-nj': {
     organizationCount: 5,
-    productCount: 31,
-    countDate: '2026-11-16',
+    productCount: 37,
+    countDate: '2026-11-26',
     source:
-      'Sunfire, Appointed Only, plan year 2027, ZIP 07020 (Bergen County NJ): 25 MA/MAPD + 5 SNP + 1 PDP',
+      'Connect4Insurance, plan year 2027, ZIP 07020 (Bergen County NJ): 25 MA-PD + 6 MA-only + 5 SNP + 1 PDP; 34 Medicare Supplements excluded',
   },
   /*
     Recounted by Erekle in Sunfire on 2026-11-17, plan year 2027, "Appointed

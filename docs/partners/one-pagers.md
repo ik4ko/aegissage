@@ -11,7 +11,7 @@ document with your letterhead. The footer block is the same on all four.
 > Erekle Niniashvili, licensed insurance broker, NPN 21599052 · Aegis Sage, Edgewater, NJ
 > (551) 202-9079 · contact@aegissage.com · aegissage.com
 > No fees are paid or accepted for introductions. No patient, resident, client or employee information is requested or accepted. Educational sessions do not name or sell any plan.
-> We do not offer every plan available in your area. Currently we represent 5 organizations which offer 31 products in your area. Please contact Medicare.gov, 1-800-MEDICARE, or your local State Health Insurance Program (SHIP) to get information on all of your options.
+> We do not offer every plan available in your area. Currently we represent 5 organizations which offer 37 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.
 
 The last sentence is the TPMO disclaimer with the Bergen County count of
 2026-11-16. Use it only for Bergen County audiences. For a New York City or

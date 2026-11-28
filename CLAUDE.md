@@ -25,9 +25,10 @@ Audience: 65+ and their adult children. iPad/Safari, reading glasses.
   educational and a marketing event at the same place is gone. Educational
   events need no SOA and stay educational: no sales presentation, no
   applications taken.
-- TPMO counts: organization and product counts come ONLY from a dated Sunfire
-  recount by Erekle with "Appointed Only" switched on, for the plan year
-  being sold. Medicare Advantage and Part D products only (MA/MAPD, SNP,
+- TPMO counts: organization and product counts come ONLY from a dated recount
+  by Erekle in Sunfire (with "Appointed Only" switched on) or
+  Connect4Insurance (Bergen 2027: Connect4Insurance, Nov 26 2026), for the
+  plan year being sold. Medicare Advantage and Part D products only (MA/MAPD, SNP,
   PDP); Medigap is never in this number. They live in one config value,
   `tpmoCountsByArea` in lib/site.ts, keyed by area, each with a `countDate`.
   Recheck every October 1 and on any contracting change. An area without a
