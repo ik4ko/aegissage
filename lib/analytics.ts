@@ -97,7 +97,8 @@ function pagePath(): string {
  * page with ?internal=on (undo with ?internal=off). Set by the inline script
  * in app/layout.tsx, which also tags Google Analytics with
  * traffic_type=internal so GA4's Internal traffic filter can drop it.
- * Internal browsers send nothing to Vercel Analytics and no conversions.
+ * Internal browsers send nothing to Vercel Analytics; the two GA4
+ * conversions still go out, tagged internal and debug (see emitGa4).
  */
 function isInternal(): boolean {
   try {
@@ -116,9 +117,22 @@ type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
  * Vercel Analytics, so a GA4 report of these names means real outcomes.
  */
 function emitGa4(event: string, props: Record<string, Primitive>) {
-  if (findPiiViolation(props) || isInternal()) return;
+  if (findPiiViolation(props)) return;
+  /*
+    Internal browsers still send the two conversions, tagged
+    traffic_type=internal (GA4's Internal traffic filter removes them from
+    reports once it is Active) and debug_mode=true (they appear at once in
+    Admin > DebugView). That makes a test submission verifiable without
+    polluting the numbers. `transport_type: 'beacon'` lets the hit finish
+    even if the page changes right after the submit.
+  */
+  const internal = isInternal();
   try {
-    (window as GtagWindow).gtag?.('event', event, props);
+    (window as GtagWindow).gtag?.('event', event, {
+      ...props,
+      transport_type: 'beacon',
+      ...(internal ? { traffic_type: 'internal', debug_mode: true } : {}),
+    });
   } catch {
     // Blocked script or not loaded yet: never break the page over it.
   }

@@ -1,7 +1,13 @@
 import { NextResponse, after } from 'next/server';
 import { contactSchema } from '@/lib/validations/contact';
 import { getServerSupabase } from '@/lib/supabase/server';
-import { sendContactAlert } from '@/lib/notify/send-contact-alert';
+import { sendContactAlert, type NotifyChannelResult } from '@/lib/notify/send-contact-alert';
+import {
+  BOOKING_AFTER_ALERT_WINDOW_MS,
+  RESUBMIT_WINDOW_MS,
+  contactIdsForPerson,
+  recentAlertFor,
+} from '@/lib/notify/alert-dedupe';
 import { enqueueLeadSync } from '@/lib/crm/outbox';
 import { syncPendingLeads } from '@/lib/crm/dispatch';
 import { advisor } from '@/lib/site';
@@ -340,7 +346,27 @@ export async function POST(req: Request) {
         // still a lead, and losing it would be far worse than duplicating it.
         console.error('[contact] booking match update failed:', error.message);
       } else {
-        const alerts = await sendContactAlert(payload, leadScore);
+        /*
+          One email per person: if this person already got an alert in the
+          last 24 hours (typically the lead form they filled in just before
+          booking), the booking is recorded on their row above and no second
+          email goes out. See lib/notify/alert-dedupe.ts.
+        */
+        const prior = await recentAlertFor(
+          supabase,
+          [existingId],
+          new Date(),
+          BOOKING_AFTER_ALERT_WINDOW_MS,
+        );
+        const alerts: NotifyChannelResult[] = prior
+          ? [
+              {
+                channel: 'email',
+                status: 'skipped',
+                detail: `deduped: alert already sent for this person at ${prior.sent_at}; booking recorded on the same contact`,
+              },
+            ]
+          : await sendContactAlert(payload, leadScore);
         const emailAlert = alerts.find((r) => r.channel === 'email');
         await supabase.from('notification_deliveries').insert(
           alerts.map((result) => ({
@@ -432,7 +458,30 @@ export async function POST(req: Request) {
     shows up as `notify_status = 'failed'` in the operational queue instead of
     disappearing into a log line nobody reads.
   */
-  const alerts = await sendContactAlert(payload, leadScore);
+  /*
+    Same person, same alert, minutes apart (a double tap, or a resend after a
+    slow reply): store the row, skip the second email.
+  */
+  const resubmitNow = new Date();
+  const earlierIds = (
+    await contactIdsForPerson(
+      supabase,
+      payload.email,
+      payload.phone,
+      new Date(resubmitNow.getTime() - RESUBMIT_WINDOW_MS).toISOString(),
+    )
+  ).filter((id) => id !== contactId);
+  const priorAlert = await recentAlertFor(supabase, earlierIds, resubmitNow, RESUBMIT_WINDOW_MS);
+
+  const alerts: NotifyChannelResult[] = priorAlert
+    ? [
+        {
+          channel: 'email',
+          status: 'skipped',
+          detail: `deduped: same person alerted at ${priorAlert.sent_at}, within ${RESUBMIT_WINDOW_MS / 60000} minutes`,
+        },
+      ]
+    : await sendContactAlert(payload, leadScore);
   const emailAlert = alerts.find((r) => r.channel === 'email');
 
   /*
