@@ -286,6 +286,13 @@ export const profiles = {
     Maps listing and replace this line.
   */
   googleBusinessProfile: 'https://www.google.com/search?kgmid=/g/11ntt3m2k1',
+  /*
+    Same listing as the Maps place. The cid is the decimal form of the place
+    id 0xab6e83cdee745d21, read from the public Maps URL on Nov 28 2026.
+  */
+  googleMaps: 'https://maps.google.com/?cid=12352955748415986977',
+  /* u/AegisSage: posts in r/medicare as a disclosed licensed agent. */
+  reddit: 'https://www.reddit.com/user/AegisSage/',
   x: 'https://x.com/AegisSage',
   nextdoor: 'https://nextdoor.com/page/aegis-sage-medicare-edgewater-nj',
   bingPlaces: '',
@@ -293,7 +300,8 @@ export const profiles = {
   yelp: '',
   bbb: '',
   patch: '',
-  medicareAgentsHub: '',
+  /* Free listing approved Nov 27 2026 (Erekle). */
+  medicareAgentsHub: 'https://medicareagentshub.com/agents/erekle-niniashvili',
 } as const;
 
 /**
@@ -311,10 +319,12 @@ const nonBlank = (urls: readonly string[]) => urls.filter((url) => url.trim().le
 /** Agency profiles: Organization and InsuranceAgency `sameAs`. */
 export const publicProfiles: string[] = nonBlank(Object.values(profiles));
 
-/** Person `sameAs`: his own profiles plus his MyMedicareBroker agent page. */
+/** Person `sameAs`: his own profiles plus his agent-directory pages and Reddit account. */
 export const personPublicProfiles: string[] = nonBlank([
   ...Object.values(personProfiles),
   profiles.myMedicareBroker,
+  profiles.medicareAgentsHub,
+  profiles.reddit,
 ]);
 
 /**
