@@ -161,6 +161,7 @@ const GENERATED_ZIP_ROUTES = [
   '/answers/leaving-employer-coverage-after-65',
   '/answers/medicare-advantage-plan-ending-non-renewal-letter',
   '/answers/medicare-advantage-out-of-pocket-limit-in-network-and-combined',
+  '/answers/medicare-advantage-vs-medicare-supplement-bergen-county',
   '/answers/medicare-and-medicaid-together',
   '/answers/medicare-enrollment-periods-explained',
   '/answers/medicare-help-new-york-city',

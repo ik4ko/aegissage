@@ -12,6 +12,13 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    /*
+     * YouTube poster frames for <PageVideo>. They are fetched by the image
+     * optimizer on the server and served from www.aegissage.com/_next/image,
+     * so a reader's browser still contacts no Google host until they press
+     * play. Scoped to the /vi/ poster path only.
+     */
+    remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' }],
   },
   async redirects() {
     return [

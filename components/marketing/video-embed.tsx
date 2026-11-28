@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Play } from 'lucide-react';
 import { trackVideoLoad } from '@/lib/analytics';
 
@@ -19,12 +20,14 @@ import { trackVideoLoad } from '@/lib/analytics';
  * a page of embeds that is the difference between one document request and
  * a dozen third-party connections nobody asked for.
  *
- * ── Why no thumbnail image ────────────────────────────────────────────────
- * The usual facade shows YouTube's poster frame from i.ytimg.com. That
- * reintroduces exactly the third-party request this component exists to
- * avoid, and would need a `remotePatterns` entry in next.config.js. The
- * brand-coloured card costs nothing, ships no external bytes, and cannot
- * break when a thumbnail 404s.
+ * ── Thumbnail ──────────────────────────────────────────────────────────────
+ * By default the facade is a brand-coloured card. With `poster`, it shows
+ * YouTube's own poster frame, but routed through next/image: the optimizer
+ * fetches it server-side and the browser loads it from
+ * www.aegissage.com/_next/image, so no Google host is contacted until the
+ * reader presses play. A real frame on the page is also one of the signals
+ * search engines use to recognise a video page. `remotePatterns` in
+ * next.config.js allows i.ytimg.com/vi/** and nothing else.
  *
  * ── Accessibility ─────────────────────────────────────────────────────────
  * The trigger is a real <button>, so it is keyboard-reachable, Enter/Space
@@ -42,12 +45,15 @@ export function VideoEmbed({
   title,
   caption,
   where = 'article',
+  poster = false,
 }: {
   youtubeId: string;
   title: string;
   caption?: string;
   /** Page surface, for conversion reporting. */
   where?: string;
+  /** Show the real poster frame, proxied through next/image. */
+  poster?: boolean;
 }) {
   const [active, setActive] = useState(false);
 
@@ -76,13 +82,25 @@ export function VideoEmbed({
               onClick={play}
               className="group absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-4 bg-navy-deep p-6 text-center transition-colors hover:bg-navy focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-ember shadow-lift transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+              {poster ? (
+                <>
+                  <Image
+                    src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 68ch, 100vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute inset-0 bg-navy-deep/60" aria-hidden="true" />
+                </>
+              ) : null}
+              <span className="relative grid h-16 w-16 place-items-center rounded-full bg-ember shadow-lift transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                 <Play className="ml-1 h-8 w-8 text-white" aria-hidden="true" />
               </span>
-              <span className="font-display text-lg font-semibold text-white sm:text-xl">
+              <span className="relative font-display text-lg font-semibold text-white sm:text-xl">
                 {title}
               </span>
-              <span className="text-sm text-white/75">
+              <span className="relative text-sm text-white/85">
                 Press to play. YouTube is not contacted until you do.
               </span>
             </button>
