@@ -33,7 +33,7 @@ Aegis Sage · Erekle Niniashvili, licensed insurance broker, Edgewater NJ. Medic
 **TPMO sentence (Bergen County recount of 2026-11-16).** Append this to the long description. The numbers must match `tpmoCountsByArea['bergen-nj']` in `lib/site.ts`; if you change 31 to 26 there, change it here and on every profile where you pasted it:
 
 ```
-We do not offer every plan available in your area. Currently we represent 5 organizations which offer 31 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.
+We do not offer every plan available in your area. Currently we represent 5 organizations which offer 37 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.
 ```
 
 These are Bergen County figures. A profile aimed at New York City or Philadelphia should not carry them until those counties are recounted. Google's description limit is 750 characters; with the TPMO sentence the long description is over that, so on Google use the long description up to "aegissage.com." and then the TPMO sentence. Ask Pinnacle whether a profile description counts as marketing material that needs the disclaimer at all; if it does not, the long description above stands as written.
@@ -63,7 +63,6 @@ Same name, phone, website and description everywhere. Only the category label di
 | Listing | What it feeds | Category to choose |
 |---|---|---|
 | Google Business Profile | Google Search and Maps, Google Assistant, Gemini answers | Insurance agency (add Insurance broker as a secondary category if offered) |
-| Apple Business Connect | Apple Maps, Siri, Spotlight search on iPhone and iPad, Apple's on-device answers | Insurance Agency |
 | Bing Places | Bing Search and Maps, Microsoft Copilot, ChatGPT search (which uses Bing's index) | Insurance Agency (or Insurance Agents) |
 | Yelp | Yelp, Apple Maps reviews and photos, Amazon Alexa local business answers, many car and phone navigation apps | Insurance (Financial Services). Add Health Insurance if offered |
 | BBB | BBB business profile, a trust signal that ranks in Google and Bing for the business name and for "Medicare" category searches | Medicare (BBB has a Medicare category), plus Insurance Agency |
@@ -85,14 +84,9 @@ Why it matters: Bing's index feeds ChatGPT search and Copilot.
 5. Verify (usually by phone or email) and wait for the listing to publish.
 6. In Bing Webmaster Tools, submit `https://www.aegissage.com/sitemap.xml` if it is not already there.
 
-### Apple Business Connect
+### Apple Business Connect: CLOSED (Nov 28 2026)
 
-Why it matters: Apple Maps, Siri and Spotlight.
-
-1. Go to businessconnect.apple.com and sign in with an Apple Account you will keep.
-2. Add a location for "Aegis Sage". If it asks for an address, enter your Edgewater address for verification and choose the option that hides it from customers, if offered. If Apple will not hide it, stop and skip this profile; a public home address is not worth it.
-3. Category: Insurance agency. Add phone, website, description.
-4. Complete verification (phone call or document upload).
+Verification was denied. Since aegissage.com was added to Apple's system, contact@aegissage.com can no longer sign in: Apple asks for an administrator and treats the address as a regular user. There is no listing URL and none is coming from this attempt. Fixing the account is an Apple Support matter, not a site task. Do not add Apple to `sameAs`, llms.txt or llms-full.txt, and do not ask for an Apple URL.
 
 ### Yelp
 
