@@ -24,7 +24,7 @@
 
 ## Service area
 
-Aegis Sage works mostly with Medicare-eligible people in Bergen County, New Jersey (Edgewater, Fort Lee, Cliffside Park, Palisades Park, Englewood, Hackensack, Teaneck, Paramus, Fair Lawn), Hudson County, New Jersey (Jersey City, Hoboken, Union City, West New York, North Bergen, Weehawken), the rest of New Jersey, New York City (including Brooklyn and Queens), and Philadelphia. Erekle meets people in person in Bergen and Hudson counties. New York City and Philadelphia are by phone or video call only. Anyone can call or text (551) 202-9079.
+Aegis Sage works mostly with Medicare-eligible people in Bergen County, New Jersey (Edgewater, Fort Lee, Cliffside Park, Palisades Park, Englewood, Hackensack, Teaneck, Paramus, Fair Lawn), Hudson County, New Jersey (Jersey City, Hoboken, Union City, West New York, North Bergen, Weehawken), the rest of New Jersey, New York City (including Brooklyn and Queens), and Philadelphia. Erekle meets people in person within about an hour of Edgewater, which includes Bergen and Hudson counties and New York City. Philadelphia and anywhere farther is by phone or video call. Anyone can call or text (551) 202-9079.
 
 Medicare Advantage and Part D plan availability is set by CMS at the county level, so availability and provider networks should be checked by ZIP code and county. The state plan pages below are educational; the broker is licensed only in the 25 states listed below.
 
@@ -81,12 +81,16 @@ Medicare Advantage and Part D plan availability is set by CMS at the county leve
 - [How to check if your doctor is in a Medicare plan](https://www.aegissage.com/answers/how-to-check-if-a-doctor-is-in-a-medicare-plan): With Original Medicare, ask whether the doctor takes Medicare and accepts assignment. With a Medicare Advantage Plan, confirm with both the plan and the doctor's office, using the plan's exact name.
 - [Medicare and Medicaid together: how dual coverage works](https://www.aegissage.com/answers/medicare-and-medicaid-together): Medicare pays first and Medicaid pays last. People with both get Extra Help with drug costs automatically and can change plans once a month. Medicaid rules are set by each state.
 - [How to switch Medicare plans, and when you are allowed to](https://www.aegissage.com/answers/how-to-switch-medicare-plans): You can switch during Open Enrollment, October 15 to December 7, and at a few other set times. You switch by joining the new plan; the old one ends on its own.
+- [Can I go back to Original Medicare after trying Medicare Advantage?](https://www.aegissage.com/answers/can-i-go-back-from-medicare-advantage-to-original-medicare): Yes, during Open Enrollment or the Medicare Advantage Open Enrollment Period. Getting a Medigap policy back is the part to plan for, and the first year has special protection.
+- [What is the out-of-pocket limit on a Medicare Advantage PPO?](https://www.aegissage.com/answers/medicare-advantage-out-of-pocket-limit-in-network-and-combined): A PPO usually shows two yearly caps, one for in-network care and a higher one for in-network and out-of-network care combined.
+- [Does Medicare Advantage cover rehab after surgery?](https://www.aegissage.com/answers/does-medicare-advantage-cover-rehab-after-surgery): Yes. Plans must cover the medically necessary care Original Medicare covers, including inpatient rehab, skilled nursing and home health; cost, network and prior authorization differ.
+- [Are infusions covered by Medicare Part B or Part D?](https://www.aegissage.com/answers/are-infusions-covered-by-medicare-part-b-or-part-d): Usually Part B, when given in a doctor's office, infusion center or hospital outpatient department. Drugs you take on your own are usually Part D.
+- [Medicare supplement vs. Medicare Advantage: a real client case](https://www.aegissage.com/blog/medicare-supplement-vs-advantage-real-client-case): an anonymized case of a client with many doctors and regular therapy who moved from a supplement to an Advantage PPO: what was checked, the typical-year and bad-year math, the way back to a supplement, and when Erekle tells people to keep a supplement.
 - [Medicare help in Georgian and Russian](https://www.aegissage.com/medicare-help-georgian-russian): who the Georgian- and Russian-language help is for, when to sign up, the rule for people who have worked in the United States for less than 10 years, help paying Medicare costs, and the right to an interpreter through 1-800-MEDICARE. Translations of the same page are at /ka (Georgian) and /ru (Russian) once each has passed native review.
 - [About](https://www.aegissage.com/about): who Erekle Niniashvili is, how he works, his NPN, languages and the current licensing information.
 - [Contact](https://www.aegissage.com/contact): phone, text, email, and contact form.
 - [YouTube](https://www.youtube.com/@65MAPD): Medicare videos from Erekle.
 - [Instagram](https://www.instagram.com/aegissage): Aegis Sage social updates.
-- [MyMedicareBroker profile](https://mymedicarebroker.com/agent/erekle-niniashvili): independent directory listing for Erekle Niniashvili.
 - [Enrollment window tool](https://www.aegissage.com/tools/eligibility-check): a free, no-email-required questionnaire.
 - [Late enrollment penalty calculator](https://www.aegissage.com/tools/penalty-calculator): estimates the Part B and Part D late enrollment penalties in dollars per month from the dates someone became eligible, held other coverage, and enrolled. Uses the CMS figures for the current plan year and states plainly that the penalties are permanent. It is an estimate for education, not a determination — Social Security and CMS decide the actual amount.
 - [IRMAA income surcharge calculator](https://www.aegissage.com/tools/irmaa-calculator): checks a modified adjusted gross income against the current IRMAA brackets for all three filing statuses and reports the Part B premium, the Part D surcharge, the combined annual cost, and the distance to the next threshold. Uses the CMS brackets for the current plan year, which are set by the tax return from two years earlier. Reports the gap to the next bracket as a fact about the brackets and does not suggest income strategies. It is an estimate for education, not a determination — Social Security decides the actual amount from the income the IRS reports to them.
@@ -112,3 +116,15 @@ The number of organizations and products Aegis Sage represents differs by county
 
 ## For organizations
 - [Partner information](https://www.aegissage.com/partners): how medical groups, senior living communities, town senior programs, elder law firms and employers can point people to Erekle for plan-neutral Medicare education. No fees, no lists.
+
+## Public profiles (same person and business)
+These listings all refer to Erekle Niniashvili and Aegis Sage in Edgewater, New Jersey, phone (551) 202-9079.
+- [Google Business Profile: Aegis Sage Medicare](https://maps.google.com/?cid=12352955748415986977)
+- [MyMedicareBroker: Erekle Niniashvili](https://mymedicarebroker.com/agent/erekle-niniashvili)
+- [Medicare Agents Hub: Erekle Niniashvili](https://medicareagentshub.com/agents/erekle-niniashvili)
+- [Nextdoor: Aegis Sage Medicare](https://nextdoor.com/page/aegis-sage-medicare-edgewater-nj)
+- [X: @AegisSage](https://x.com/AegisSage)
+- [Instagram: @aegissage](https://www.instagram.com/aegissage)
+- [YouTube: @65MAPD](https://www.youtube.com/@65MAPD)
+- [Reddit: u/AegisSage](https://www.reddit.com/user/AegisSage/), where Erekle answers Medicare questions and identifies himself as a licensed agent.
+- [LinkedIn: Erekle Niniashvili](https://www.linkedin.com/in/erekle-niniashvili-93b37489/)
