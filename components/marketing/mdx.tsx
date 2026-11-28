@@ -15,11 +15,14 @@ import { remarkGlossaryLinks } from '@/lib/glossary-autolink';
  * `G` is the glossary shorthand, kept short because it appears constantly in
  * the copy: <G k="irmaa" />.
  */
+import { PageVideo } from './page-video';
+
 const components = {
   Callout,
   PullQuote,
   KeyPoints,
   VideoEmbed,
+  PageVideo,
   G: GlossaryTerm,
   ContactActions,
 
