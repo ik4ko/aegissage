@@ -7,7 +7,7 @@ import { TrustBar } from './trust-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/seo/json-ld';
-import { breadcrumbJsonLd, localBusinessJsonLd, speakableJsonLd } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd, speakableJsonLd } from '@/lib/seo';
 import { advisor, site } from '@/lib/site';
 import { getArticle } from '@/lib/content';
 import { formatCountDate } from '@/lib/tpmo';
@@ -100,9 +100,29 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
     { name: `Medicare in ${location.name}`, url },
   ];
 
+  /*
+    FAQPage markup for the sections that are already written as a question
+    and its answer: the visible heading ends in "?" and the paragraphs under
+    it are the answer. Nothing is written for the schema alone, so the markup
+    can never say something the page does not.
+  */
+  const questionSections = location.sections.filter(
+    (section) => section.heading.trim().endsWith('?') && section.paragraphs.length > 0,
+  );
+
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
+      {questionSections.length > 0 ? (
+        <JsonLd
+          data={faqJsonLd(
+            questionSections.map((section) => ({
+              question: section.heading.trim(),
+              answer: section.paragraphs.join(' '),
+            })),
+          )}
+        />
+      ) : null}
       <JsonLd
         data={speakableJsonLd({
           url,

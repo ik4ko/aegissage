@@ -24,6 +24,28 @@ export type VideoItem = {
   publishDate?: string;
   /** Optional grouping label, e.g. 'Enrollment' or 'Plan basics'. */
   category?: string;
+  /**
+   * Upload time exactly as YouTube shows it, ISO 8601 with a time zone,
+   * e.g. '2026-12-01T09:30:00-05:00'. Required for VideoObject schema; a
+   * video without it is still shown but emits no structured data.
+   */
+  uploadDate?: string;
+  /** Length as ISO 8601, e.g. 'PT1M12S', read from YouTube. Never estimated. */
+  duration?: string;
+  /**
+   * What he says in the clip, word for word. ONLY text Erekle supplied or
+   * the platform's own captions — never written or tidied up by anyone
+   * else. Rendered visibly under the player and used as schema
+   * `transcript`, so the two always match.
+   */
+  transcript?: string;
+  /** Where the transcript came from. Required whenever `transcript` is set. */
+  transcriptSource?: 'erekle' | 'platform-captions';
+  /**
+   * Paths of the pages that embed this clip, e.g. '/answers/cobra-and-medicare'.
+   * A clip belongs only on pages whose topic it actually covers.
+   */
+  pages?: string[];
 };
 
 export const videos: VideoItem[] = [];
@@ -34,4 +56,9 @@ export function getVideos(): VideoItem[] {
     if (!a.publishDate || !b.publishDate) return 0;
     return b.publishDate.localeCompare(a.publishDate);
   });
+}
+
+/** One registry entry by YouTube ID, for <PageVideo youtubeId="…" /> in MDX. */
+export function getVideo(youtubeId: string): VideoItem | undefined {
+  return videos.find((video) => video.youtubeId === youtubeId);
 }

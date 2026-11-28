@@ -2,6 +2,9 @@ import { advisor, personPublicProfiles, publicProfiles, site } from './site';
 import { licensedStates } from './states';
 
 const phone = `+${advisor.phoneRaw.replace(/\D/g, '')}`;
+/** Committed headshot (public/images/advisor-headshot.png), absolute for schema. */
+const advisorImage = `${site.url}/images/advisor-headshot.png`;
+
 const businessImage =
   `${site.url}/api/og?title=${encodeURIComponent(site.name)}` +
   `&kicker=${encodeURIComponent('Medicare guidance')}` +
@@ -161,7 +164,9 @@ export function siteJsonLd() {
         sameAs,
         areaServed: serviceAreas,
         knowsAbout,
+        founder: { '@id': advisorId },
         employee: { '@id': advisorId },
+        image: advisorImage,
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer support',
@@ -182,37 +187,52 @@ export function siteJsonLd() {
           query given he is introduced that way in person and on video.
         */
         alternateName: 'Eric Niniashvili',
+        givenName: 'Erekle',
+        familyName: 'Niniashvili',
         jobTitle: advisor.credential,
+        image: advisorImage,
+        description: `${advisor.name} is a ${advisor.credential.toLowerCase()} based in Edgewater, New Jersey, and the person behind Aegis Sage. He helps people compare Medicare Advantage, Medicare Supplement (Medigap) and Part D options one on one, in English, Georgian and Russian, and meets people in person within about an hour of Edgewater, New York City included.`,
+        hasOccupation: {
+          '@type': 'Occupation',
+          name: 'Insurance broker',
+          occupationalCategory: '41-3021.00',
+        },
         telephone: phone,
         ...(advisor.emailConfigured ? { email: advisor.email } : {}),
         sameAs: personPublicProfiles,
         url: `${site.url}/about`,
         address: baseAddress,
-        ...(advisor.npn
-          ? {
-              identifier: {
-                '@type': 'PropertyValue',
-                propertyID: 'NPN',
-                name: 'National Producer Number',
-                value: advisor.npn,
-              },
-            }
-          : {}),
+        identifier: [
+          {
+            '@type': 'PropertyValue',
+            propertyID: 'NPN',
+            name: 'National Producer Number',
+            value: advisor.npn,
+          },
+          {
+            '@type': 'PropertyValue',
+            propertyID: 'NJ-DOBI-license',
+            name: 'New Jersey resident insurance producer license number',
+            value: advisor.njLicense,
+          },
+        ],
         areaServed: serviceAreas,
         knowsAbout,
         knowsLanguage,
         /*
-          One credential: the state insurance producer license, identified by
-          the National Producer Number. `recognizedBy` is the regulator of his
-          resident state. Nothing here states a designation he does not hold.
+          One credential: his New Jersey resident insurance producer license,
+          identified by its own license number (the NPN is the national
+          producer identifier and sits in `identifier` above). `recognizedBy`
+          is the regulator of his resident state. Nothing here states a
+          designation he does not hold.
         */
-        ...(advisor.npn
+        ...(advisor.njLicense
           ? {
               hasCredential: {
                 '@type': 'EducationalOccupationalCredential',
                 credentialCategory: 'license',
-                name: 'Insurance producer license (health)',
-                identifier: advisor.npn,
+                name: 'New Jersey resident insurance producer license (health)',
+                identifier: advisor.njLicense,
                 recognizedBy: {
                   '@type': 'GovernmentOrganization',
                   name: 'New Jersey Department of Banking and Insurance',
@@ -393,5 +413,49 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
       name: question,
       acceptedAnswer: { '@type': 'Answer', text: answer },
     })),
+  };
+}
+
+/**
+ * VideoObject for one embedded clip.
+ *
+ * Google needs name, thumbnailUrl and uploadDate; description and embedUrl
+ * are what make the video eligible for video results and readable to AI
+ * search. `thumbnailUrl` is YouTube's own poster URL: it appears only in
+ * the JSON, so the page itself still contacts no Google host until the
+ * reader presses play. Returns null when a required field is missing, so a
+ * half-filled registry entry emits nothing rather than invalid markup.
+ */
+export function videoObjectJsonLd(
+  video: {
+    youtubeId: string;
+    title: string;
+    description: string;
+    uploadDate?: string;
+    duration?: string;
+    transcript?: string;
+  },
+  pageUrl: string,
+) {
+  if (!video.youtubeId || !video.title || !video.description || !video.uploadDate) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    '@id': `${pageUrl}#video-${video.youtubeId}`,
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: [
+      `https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg`,
+      `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`,
+    ],
+    uploadDate: video.uploadDate,
+    ...(video.duration ? { duration: video.duration } : {}),
+    embedUrl: `https://www.youtube.com/embed/${video.youtubeId}`,
+    url: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+    inLanguage: 'en-US',
+    ...(video.transcript ? { transcript: video.transcript } : {}),
+    creator: { '@id': advisorId },
+    publisher: { '@id': organizationId },
+    isPartOf: { '@id': pageUrl },
   };
 }
