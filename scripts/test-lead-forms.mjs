@@ -313,6 +313,30 @@ ok('needs an email or a phone, matching the chosen way to be reached', () => {
   }
 });
 
+ok('optional fields left untouched submit cleanly (topic placeholder sends "")', () => {
+  /*
+    Nov 28 2026: "What is going on?" is labelled optional, but its untouched
+    <select> sends '' and the enum rejected it ("Invalid option"), blocking
+    the whole form. A form with every optional field blank must parse.
+  */
+  const untouched = {
+    name: 'Jo Doe',
+    email: '',
+    phone: '(551) 555-0100',
+    zip: '',
+    topic: '',
+    preferredContact: 'phone',
+    message: '',
+    foundVia: '',
+    partsAB: 'not-sure',
+    consent: true,
+  };
+  const parsed = parse(contactSchema, untouched);
+  assert.equal(parsed.topic, undefined);
+  assert.equal(parse(contactSchema, { ...untouched, topic: null }).topic, undefined);
+  assert.equal(parse(contactSchema, { ...untouched, topic: 'Something else' }).topic, 'Something else');
+});
+
 ok('topic, contact preference and booking status are fixed lists', () => {
   for (const [field, bad] of [['topic', 'Sell me a plan'], ['preferredContact', 'sms'], ['bookingStatus', 'booked'], ['foundVia', 'bing']]) {
     assert.deepEqual(Object.keys(errorsOf(contactSchema, { ...validContact, [field]: bad })), [field]);

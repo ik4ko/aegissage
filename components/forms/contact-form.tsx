@@ -136,7 +136,8 @@ export function ContactForm({
         anything the visitor typed. No ZIP: see trackFormSubmit.
       */
       trackFormSubmit(source, {
-        intent: values.topic ?? 'unspecified',
+        // '' (placeholder left selected) counts as unanswered, like the schema.
+        intent: (typeof values.topic === 'string' && values.topic) || 'unspecified',
         contactPref: values.preferredContact ?? 'unspecified',
         foundVia: values.foundVia || 'unspecified',
       });

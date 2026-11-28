@@ -40,7 +40,16 @@ export const contactSchema = z
       .regex(/^\d{5}$/, 'Please enter a 5-digit ZIP code.')
       .or(z.literal(''))
       .optional(),
-    topic: z.enum(CONTACT_TOPICS).optional(),
+    /*
+      Optional, labelled optional. An untouched <select> submits '' (its
+      placeholder option), which used to fail the enum and block the whole
+      form with "Invalid option". '' now means "not answered" and is stored
+      as no topic, exactly like leaving the field out.
+    */
+    topic: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.enum(CONTACT_TOPICS).optional(),
+    ),
     preferredContact: z.enum(PREFERRED_CONTACT).default('phone'),
     message: z.string().trim().max(2000, 'Please keep this under 2000 characters.').optional(),
     /** Where the submission came from, e.g. "eligibility-quiz" or "about". */
