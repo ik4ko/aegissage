@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { withShareCard } from '@/lib/page-metadata';
 import { CalendarClock, Clock, Phone } from 'lucide-react';
 import { BookingForm } from '@/components/forms/booking-form';
+import { ContactActions } from '@/components/marketing/contact-actions';
 import { Reveal } from '@/components/motion/reveal';
 import { JsonLd } from '@/components/seo/json-ld';
 import { breadcrumbJsonLd } from '@/lib/seo';
@@ -67,6 +68,22 @@ export default function BookPage() {
             am meeting and how to reach you if something moves — not to qualify you, and not
             to put you on a list.
           </p>
+
+          {/*
+            The way out for anyone who will not fill in a form. Every session
+            that landed here in Oct-Nov 2026 also left from here, so the call
+            and text buttons sit on the first screen, not only below the form.
+          */}
+          <div className="mt-7">
+            <p className="text-base font-semibold text-ink">Rather talk now? Call or text me.</p>
+            <ContactActions
+              where="book-top"
+              size="md"
+              includeEmail={false}
+              includeBook={false}
+              className="mt-3"
+            />
+          </div>
 
           <div className="mt-9 rounded-3xl border border-line bg-paper p-7 shadow-lift sm:p-9">
             <BookingForm />

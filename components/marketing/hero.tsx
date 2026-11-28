@@ -67,12 +67,12 @@ export function Hero() {
             </h1>
 
             {/*
-              Trust line on the first screen at 375px. "Free" describes the
+              Trust line on the first screen at 375px. Says "No cost", never "free" (CLAUDE.md, Erekle Nov 2026). Was: "Free" described the
               broker's help, not a plan benefit (CLAUDE.md). The Georgian and
               Russian words carry their own lang so screen readers switch voice.
             */}
             <p className="mt-4 text-lg font-semibold text-ink">
-              Free help{'\u00a0'}· No cost to you{'\u00a0'}· English,{' '}
+              No cost to you{'\u00a0'}· English,{' '}
               <span lang="ka">ქართული</span>, <span lang="ru">Русский</span>
             </p>
 
@@ -87,9 +87,11 @@ export function Hero() {
               links to twice.
             */}
             <p className="mt-4 max-w-xl text-lg text-ink-soft sm:text-xl">
-              I am {advisor.firstName}, an independent Medicare broker in New Jersey. I
-              explain deadlines, doctors, prescriptions, and plan trade-offs in plain
-              English — without pressure. Licensed in {licensedStates.length} states.
+              I am {advisor.firstName}, a licensed independent insurance broker in Edgewater,
+              New Jersey. I help you compare Medicare Advantage, Medicare Supplement and drug
+              plans one on one, checked against your own doctors, prescriptions and
+              deadlines, in plain English and without pressure. Licensed in{' '}
+              {licensedStates.length} states.
             </p>
 
             {/*

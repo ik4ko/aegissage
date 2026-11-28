@@ -36,10 +36,10 @@ import { contactSchema, type ContactInput } from '@/lib/validations/contact';
  */
 const COPY = {
   headline: 'Want me to run your numbers the same way?',
-  body: 'A free one-on-one review. I will check your doctors, your prescriptions, and your total yearly cost, and show you the numbers. You decide from there.',
+  body: 'A one-on-one review, at no cost to you. I will check your doctors, your prescriptions, and your total yearly cost, and show you the numbers. You decide from there.',
   consentCall: 'You can call me about a free Medicare review.',
   consentText: 'You can text me about a free Medicare review.',
-  button: 'Get my free review',
+  button: 'Request my review',
   smallPrint: 'I am a licensed insurance agent, not connected with the government or Medicare.',
 } as const;
 

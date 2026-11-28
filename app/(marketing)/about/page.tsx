@@ -98,7 +98,7 @@ export default function AboutPage() {
               I am a licensed independent insurance broker based in {advisor.basedIn}{' '}
               ({advisor.basedInCounty}). I work mostly with people in{' '}
               {site.serviceArea}, in {LANGUAGE_LIST}, and I am licensed in{' '}
-              {licensedStates.length} states. I do free one-on-one Medicare reviews, for Medicare
+              {licensedStates.length} states. I do one-on-one Medicare reviews at no cost to you, for Medicare
               Advantage and Medicare Supplement, and if the plan you have is the best fit, I will
               tell you to stay on it. If you landed here from a video, this is the
               page where you decide whether I am worth your time. Fair enough — here is the

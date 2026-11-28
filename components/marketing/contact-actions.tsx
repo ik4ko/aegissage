@@ -20,6 +20,8 @@ type Props = {
   className?: string;
   /** Show the email action alongside call and text. */
   includeEmail?: boolean;
+  /** False on /book itself, where a "Book a Time" button would loop back. */
+  includeBook?: boolean;
   /**
    * Set on dark backgrounds (the navy CTA band). The default outline and
    * ghost styles are navy-on-light and become unreadable on navy — this
@@ -36,6 +38,7 @@ export function ContactActions({
   size = 'lg',
   className,
   includeEmail = true,
+  includeBook = true,
   onDark = false,
   labels,
 }: Props) {
@@ -58,6 +61,7 @@ export function ContactActions({
         </a>
       </Button>
 
+      {includeBook ? (
       <Button asChild size={size} variant="primary" className={cn(darkFocus)}>
         <a
           href={contactHrefs.booking}
@@ -67,6 +71,7 @@ export function ContactActions({
           {labels?.book ?? 'Book a Time'}
         </a>
       </Button>
+      ) : null}
 
       {features.textButton ? (
       <Button
