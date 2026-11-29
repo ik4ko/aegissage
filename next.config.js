@@ -110,6 +110,25 @@ const nextConfig = {
         destination: '/about',
         permanent: true,
       },
+      /*
+       * Short review link for cards, texts and the end of a call:
+       * aegissage.com/review opens the Google review form for Aegis Sage
+       * Medicare (Business Profile "Ask for reviews" link, read Nov 29 2026).
+       * Temporary (307) on purpose, so the target can change without
+       * browsers caching it. Ask every client the same way, no incentives,
+       * no screening for happy clients first (Google review policy;
+       * CLAUDE.md).
+       */
+      {
+        source: '/review',
+        destination: 'https://g.page/r/CSFddO7Ng26rEBM/review',
+        permanent: false,
+      },
+      {
+        source: '/reviews',
+        destination: 'https://g.page/r/CSFddO7Ng26rEBM/review',
+        permanent: false,
+      },
     ];
   },
   async headers() {
