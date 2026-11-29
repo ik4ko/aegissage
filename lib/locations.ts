@@ -209,7 +209,7 @@ export const locationLandings: LocationLanding[] = [
         ],
       },
       {
-        heading: 'Where can Bergen County residents get no-cost Medicare help?',
+        heading: 'Where can Bergen County residents get free Medicare help?',
         paragraphs: [
           'The Bergen County Division of Senior Services is the county office on aging, at 201-336-7400. Social Security handles Part A and Part B sign-ups, NJSave is the state application for help with premiums and drug costs, and 1-800-MEDICARE answers questions every day.',
         ],
@@ -516,7 +516,7 @@ export const locationLandings: LocationLanding[] = [
         ],
       },
       {
-        heading: 'Where can I get no-cost Medicare help in Edgewater?',
+        heading: 'Where can I get free Medicare help in Edgewater?',
         paragraphs: [
           'The Bergen County Division of Senior Services is the county office on aging for Edgewater. Social Security signs people up for Part A and Part B, NJSave is New Jersey’s single application for help with premiums and prescription costs, and 1-800-MEDICARE answers questions every day. None of them sells insurance.',
         ],
@@ -674,7 +674,7 @@ export const locationLandings: LocationLanding[] = [
     kind: 'city',
     parentSlug: 'bergen-county',
     inState: 'New Jersey',
-    headline: 'Hackensack is the county seat. A lot of no-cost Medicare help is already in town.',
+    headline: 'Hackensack is the county seat. A lot of free Medicare help is already in town.',
     intro:
       'Hackensack is the seat of Bergen County government, and the county’s office on aging is right in the city. If you want someone to compare plans against your doctors and drugs, you can call a licensed broker.',
     sections: [
@@ -1015,7 +1015,7 @@ export const locationLandings: LocationLanding[] = [
     inState: 'New Jersey',
     headline: 'Palisades Park: a little preparation makes the Medicare call short.',
     intro:
-      'Palisades Park is a small borough in southeastern Bergen County, next to Fort Lee and Ridgefield. Many families here help an older parent with Medicare. This page is for them too: what to gather, where to get no-cost help, and what to ask any agent before you trust them.',
+      'Palisades Park is a small borough in southeastern Bergen County, next to Fort Lee and Ridgefield. Many families here help an older parent with Medicare. This page is for them too: what to gather, where to get free help, and what to ask any agent before you trust them.',
     sections: [
       {
         heading: 'What should my parent bring to a Medicare call?',

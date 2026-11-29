@@ -251,7 +251,7 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
 
             {location.localHelp && location.localHelp.length > 0 ? (
               <>
-                <h2>No-cost local help near {location.shortName}</h2>
+                <h2>Free local help near {location.shortName}</h2>
                 <p>
                   These are public services. None of them sells insurance, and none is connected
                   to me. Each one was checked on its official page on the date shown.

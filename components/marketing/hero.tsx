@@ -67,12 +67,12 @@ export function Hero() {
             </h1>
 
             {/*
-              Trust line on the first screen at 375px. Says "No cost", never "free" (CLAUDE.md, Erekle Nov 2026). Was: "Free" described the
-              broker's help, not a plan benefit (CLAUDE.md). The Georgian and
+              Trust line on the first screen at 375px. "Free" describes Erekle's
+              help, never a plan or benefit (CLAUDE.md, Erekle Nov 29 2026). The Georgian and
               Russian words carry their own lang so screen readers switch voice.
             */}
             <p className="mt-4 text-lg font-semibold text-ink">
-              No cost to you{'\u00a0'}· English,{' '}
+              Free Medicare help{'\u00a0'}· English,{' '}
               <span lang="ka">ქართული</span>, <span lang="ru">Русский</span>
             </p>
 
