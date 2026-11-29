@@ -168,17 +168,24 @@ export const locationLandings: LocationLanding[] = [
   // ── Bergen County ───────────────────────────────────────────────────────
   {
     slug: 'bergen-county',
-    /* Search Console, Aug 27 to Nov 26 2026: 243 impressions, 0 clicks, position 25.6; queries are 'local/licensed/independent medicare broker/advisor/agent bergen county nj'. */
-    seoTitle: 'Independent Medicare broker in Bergen County, NJ',
+    /*
+      Search Console, Aug 28 to Nov 27 2026: 134 impressions, 0 clicks,
+      position 26.4. The queries use 'local', 'advisor' and 'agency' as often
+      as 'broker': 'local medicare agency bergen county nj' (29.5), 'local
+      medicare advisor bergen county nj' (26.9), 'medicare broker bergen
+      county nj' (13.4), 'licensed medicare advisor bergen county nj' (22.8).
+      Title, H1 and description now carry those words. Recheck late Dec 2026.
+    */
+    seoTitle: 'Local Medicare broker and advisor in Bergen County, NJ',
     metaDescription:
-      'Independent Medicare help in Bergen County, NJ. Plan availability is set county by county — here is what that means for your doctors, and how to reach Erekle.',
+      'Erekle Niniashvili is a licensed insurance broker in Edgewater who helps Bergen County residents compare Medicare plans in person. Free help. English, Georgian, Russian.',
     name: 'Bergen County',
     shortName: 'Bergen County',
     region: 'Bergen County, NJ',
     kind: 'county',
     parentSlug: 'new-jersey',
     inState: 'New Jersey',
-    headline: 'Medicare in Bergen County starts with your county, not your town.',
+    headline: 'Your local Medicare broker and advisor in Bergen County, NJ.',
     intro:
       'Bergen County is where I live and where most of my in-person conversations happen. It is also a useful place to explain something people find genuinely surprising: for Medicare Advantage and Part D, your county — not your municipality — is the unit that decides which plans you are allowed to choose from.',
     sections: [
