@@ -27,7 +27,7 @@ export const metadata: Metadata = withShareCard(
       description: DESCRIPTION,
       images: [
         {
-          url: `/api/og?title=${encodeURIComponent('What would a late penalty actually cost?')}&kicker=${encodeURIComponent(`Free · ${COSTS_YEAR} figures · No email`)}&subtitle=${encodeURIComponent('Part B and Part D, in plain dollars per month.')}`,
+          url: `/api/og?title=${encodeURIComponent('What would a late penalty actually cost?')}&kicker=${encodeURIComponent(`No cost · ${COSTS_YEAR} figures · No email`)}&subtitle=${encodeURIComponent('Part B and Part D, in plain dollars per month.')}`,
           width: 1200,
           height: 630,
           alt: TITLE,
@@ -49,7 +49,7 @@ export default function PenaltyCalculatorPage() {
       />
       <div className="container py-12 sm:py-16">
         <div className="mx-auto max-w-2xl">
-          <Badge tone="ember">Free · {COSTS_YEAR} figures · about 3 minutes</Badge>
+          <Badge tone="ember">No cost · {COSTS_YEAR} figures · about 3 minutes</Badge>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
             Find out what a late penalty would actually cost you.
           </h1>

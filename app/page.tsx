@@ -58,7 +58,7 @@ const TOOLS = [
   {
     href: '/medicare-checklist',
     icon: ClipboardList,
-    kicker: 'Free · Printable',
+    kicker: 'No cost · Printable',
     title: 'The Medicare appointment checklist',
     body: 'Print it, fill it in at the kitchen table, bring it to any conversation. Doctors, prescriptions, ZIP code, deadlines, and the questions worth asking. No email required.',
   },
@@ -255,7 +255,7 @@ export default function HomePage() {
             <SectionHeading
               kicker="Self-serve tools"
               title="Get answers before you call"
-              body="The free tools I use with clients, plus the guides I send people before we talk."
+              body="The no-cost tools I use with clients, plus the guides I send people before we talk."
             />
           </Reveal>
 

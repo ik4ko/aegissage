@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getVideos } from '@/lib/videos';
 import { getAllArticles } from '@/lib/content';
 import { planStates } from '@/lib/states';
 import { locationLandings } from '@/lib/locations';
@@ -102,7 +103,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     { url: `${site.url}/blog`, lastModified: newest('blog'), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${site.url}/videos`, changeFrequency: 'weekly', priority: 0.7 },
+    // Listed only once real videos exist; until then /videos is noindex.
+    ...(getVideos().length > 0
+      ? [{ url: `${site.url}/videos`, changeFrequency: 'weekly' as const, priority: 0.7 }]
+      : []),
     { url: `${site.url}/contact`, changeFrequency: 'monthly', priority: 0.8 },
     {
       url: `${site.url}/medicare-checklist`,

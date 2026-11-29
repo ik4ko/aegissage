@@ -36,12 +36,12 @@ import { advisor, site } from '@/lib/site';
  * reader should ask — never an answer this site supplies.
  */
 
-const TITLE = 'The free Medicare appointment checklist';
+const TITLE = 'The no-cost Medicare appointment checklist';
 const DESCRIPTION =
   'A printable worksheet to get ready for a Medicare conversation: your doctors, prescriptions, ZIP code, enrollment window and the questions to ask. No email.';
 
 const OG_IMAGE =
-  `${site.url}/api/og?title=${encodeURIComponent('The free Medicare appointment checklist')}` +
+  `${site.url}/api/og?title=${encodeURIComponent('The no-cost Medicare appointment checklist')}` +
   `&kicker=${encodeURIComponent('Print it and bring it')}` +
   `&subtitle=${encodeURIComponent('Doctors, prescriptions, ZIP code, deadlines, and the questions to ask.')}`;
 
@@ -138,7 +138,7 @@ export default function MedicareChecklistPage() {
         <div className="container py-14 sm:py-20 print:py-0">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-ember-deep">
-              Free · No email required
+              No cost · No email required
             </p>
             <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl">
               Everything worth writing down before you talk to anyone about Medicare.
