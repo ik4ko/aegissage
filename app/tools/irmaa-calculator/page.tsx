@@ -22,7 +22,7 @@ export const metadata: Metadata = withShareCard(
       description: DESCRIPTION,
       images: [
         {
-          url: `/api/og?title=${encodeURIComponent('Would you owe an IRMAA surcharge?')}&kicker=${encodeURIComponent(`No cost · ${IRMAA_YEAR} brackets · No email`)}&subtitle=${encodeURIComponent('Part B and Part D income surcharges, in plain dollars.')}`,
+          url: `/api/og?title=${encodeURIComponent('Would you owe an IRMAA surcharge?')}&kicker=${encodeURIComponent(`Free · ${IRMAA_YEAR} brackets · No email`)}&subtitle=${encodeURIComponent('Part B and Part D income surcharges, in plain dollars.')}`,
           width: 1200,
           height: 630,
           alt: TITLE,
@@ -44,7 +44,7 @@ export default function IrmaaCalculatorPage() {
       />
       <div className="container py-12 sm:py-16">
         <div className="mx-auto max-w-2xl">
-          <Badge tone="navy">No cost · {IRMAA_YEAR} brackets · about 2 minutes</Badge>
+          <Badge tone="navy">Free · {IRMAA_YEAR} brackets · about 2 minutes</Badge>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
             Find out whether your income adds a surcharge to your Medicare premium.
           </h1>

@@ -174,7 +174,7 @@ export const site = {
    * 2026 and this line was the one place that hadn't caught up).
    */
   description:
-    `Aegis Sage Medicare: independent Medicare help from Erekle Niniashvili. Plain-English guides, a no-cost eligibility check, and someone you can call or text with a question. Based in Edgewater, New Jersey and licensed in ${advisor.licensedStates.length} states.`,
+    `Aegis Sage Medicare: independent Medicare help from Erekle Niniashvili. Plain-English guides, a free eligibility check, and someone you can call or text with a question. Based in Edgewater, New Jersey and licensed in ${advisor.licensedStates.length} states.`,
   /**
    * Search-result description, ~150 chars. `description` above is longer and
    * still used for Open Graph and Twitter, where there is room for it. Google

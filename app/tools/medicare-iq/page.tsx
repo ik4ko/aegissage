@@ -81,7 +81,7 @@ export default function MedicareIqPage() {
       />
       <div className="container py-12 sm:py-16">
         <div className="mx-auto max-w-2xl">
-          <Badge tone="ember">No cost · about 2 minutes · {IQ_ROUNDS.length} rotating rounds</Badge>
+          <Badge tone="ember">Free · about 2 minutes · {IQ_ROUNDS.length} rotating rounds</Badge>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
             Medicare IQ
           </h1>

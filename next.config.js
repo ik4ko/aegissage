@@ -85,6 +85,31 @@ const nextConfig = {
         destination: '/plans',
         permanent: true,
       },
+      /*
+       * ── Legacy article URLs from the earlier (pre-Next.js) site ──────────
+       * Search Console (Nov 29 2026) shows Google still crawling these, so
+       * links to them are live somewhere (old social posts, directories).
+       * Each goes to the page that answers the same question today. They
+       * were never in this repo; do not remove these rules.
+       *
+       *   /how-to-stop-medicare-spam-calls-…  stays 404 for now: no page on
+       *   this site answers it. Redirect it when that article exists.
+       */
+      {
+        source: '/turning-65-your-step-by-step-guide-to-medicare-in-new-jersey-new-york-and-pennsylvania',
+        destination: '/answers/turning-65-new-jersey',
+        permanent: true,
+      },
+      {
+        source: '/the-dollar900-food-card-ads-what-is-real-and-what-is-a-scam',
+        destination: '/medicare-basics/medicare-food-card-ads',
+        permanent: true,
+      },
+      {
+        source: '/about-medicare',
+        destination: '/about',
+        permanent: true,
+      },
     ];
   },
   async headers() {

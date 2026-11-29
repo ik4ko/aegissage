@@ -20,7 +20,7 @@ export const metadata: Metadata = withShareCard(
       description: DESCRIPTION,
       images: [
         {
-          url: `/api/og?title=${encodeURIComponent(TITLE)}&kicker=${encodeURIComponent('No cost · 2 minutes · No email')}&subtitle=${encodeURIComponent('Five questions. One per screen. Straight answer at the end.')}`,
+          url: `/api/og?title=${encodeURIComponent(TITLE)}&kicker=${encodeURIComponent('Free · 2 minutes · No email')}&subtitle=${encodeURIComponent('Five questions. One per screen. Straight answer at the end.')}`,
           width: 1200,
           height: 630,
           alt: TITLE,
@@ -42,7 +42,7 @@ export default function EligibilityCheckPage() {
       />
       <div className="container py-12 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Badge tone="ember">No cost · about 2 minutes</Badge>
+        <Badge tone="ember">Free · about 2 minutes</Badge>
         <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
           Let us find out which Medicare deadline is actually yours.
         </h1>

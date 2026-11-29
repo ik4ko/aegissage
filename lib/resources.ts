@@ -105,7 +105,7 @@ export const resources: Resource[] = [
     title: 'Medicare Rights Center',
     category: 'Consumer advocacy',
     description:
-      'An independent non-profit consumer service organization with a no-cost national helpline for Medicare questions and appeals.',
+      'An independent non-profit consumer service organization with a free national helpline for Medicare questions and appeals.',
     url: 'https://www.medicarerights.org',
     affiliate: false,
     reviewed: '2026-07-27',

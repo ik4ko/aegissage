@@ -65,6 +65,11 @@ Audience: 65+ and their adult children. iPad/Safari, reading glasses.
 - Never publish the Sunfire recorded-line number. The only public phone is
   `advisor.phone`. Plan discussion and enrollment happen after a Scope of
   Appointment, on the recorded line.
+- "Free" is allowed for Erekle's own help, tools, checklists and reviews,
+  and for public help (county offices, 1-800-MEDICARE): he is paid only by
+  the insurance company when someone enrolls (/how-we-are-paid). It never
+  describes a plan, premium or benefit; say "no premium", not "free", for
+  those (Erekle, Nov 29 2026).
 - No superlatives about the broker or any plan ("best", "top", "#1"), no
   carrier steering, no "free" used in a way that implies a plan benefit, no
   Medicare or government logos, no counts of affected or displaced members.
