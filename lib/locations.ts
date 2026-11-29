@@ -542,7 +542,7 @@ export const locationLandings: LocationLanding[] = [
     kind: 'city',
     parentSlug: 'bergen-county',
     inState: 'New Jersey',
-    headline: 'Hackensack is the county seat. A lot of free Medicare help is already in town.',
+    headline: 'Hackensack is the county seat. A lot of no-cost Medicare help is already in town.',
     intro:
       'Hackensack is the seat of Bergen County government, and the county’s office on aging is right in the city. If you want someone to compare plans against your doctors and drugs, you can call a licensed broker.',
     sections: [
@@ -835,7 +835,7 @@ export const locationLandings: LocationLanding[] = [
     inState: 'New Jersey',
     headline: 'Palisades Park: a little preparation makes the Medicare call short.',
     intro:
-      'Palisades Park is a small borough in southeastern Bergen County, next to Fort Lee and Ridgefield. Many families here help an older parent with Medicare. This page is for them too: what to gather, where to get free help, and what to ask any agent before you trust them.',
+      'Palisades Park is a small borough in southeastern Bergen County, next to Fort Lee and Ridgefield. Many families here help an older parent with Medicare. This page is for them too: what to gather, where to get no-cost help, and what to ask any agent before you trust them.',
     sections: [
       {
         heading: 'What should my parent bring to a Medicare call?',

@@ -30,6 +30,9 @@ export const metadata: Metadata = {
   description:
     'Plain-English Medicare videos from Erekle at Aegis Sage. New videos will be added here as they are published.',
   alternates: { canonical: '/videos' },
+  // A placeholder with no videos is thin content: keep it out of the index
+  // until lib/videos.ts has real entries, then it indexes on its own.
+  robots: videos.length > 0 ? { index: true, follow: true } : { index: false, follow: true },
   openGraph: {
     type: 'website',
     title: 'Medicare videos from Erekle — Aegis Sage',

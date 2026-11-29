@@ -29,9 +29,11 @@ const components = {
   /** In-article CTA. Kept generic so articles never restate compliance copy. */
   AskMe: ({ children }: { children?: React.ReactNode }) => (
     <aside className="my-10 rounded-2xl border-2 border-navy/20 bg-navy-soft p-6 sm:p-7">
-      <p className="font-display text-xl font-semibold text-navy-deep">
+      {/* A <div>, not a <p>: MDX wraps multi-line children in their own <p>,
+          and <p> inside <p> is invalid HTML (React hydration error #418). */}
+      <div className="font-display text-xl font-semibold text-navy-deep [&>p]:m-0">
         {children ?? 'Not sure how this applies to you?'}
-      </p>
+      </div>
       <ContactActions where="article-inline" className="mt-5" size="md" includeEmail={false} />
     </aside>
   ),

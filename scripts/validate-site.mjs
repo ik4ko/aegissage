@@ -78,7 +78,8 @@ const dupes = sitemapUrls.filter((u, i) => sitemapUrls.indexOf(u) !== i);
 if (dupes.length) fail(`sitemap has duplicate URLs: ${[...new Set(dupes)].join(', ')}`);
 
 const paths = sitemapUrls.map((u) => new URL(u).pathname);
-for (const required of ['/videos', '/medicare-bergen-county', '/medicare-new-jersey', '/plans']) {
+// /videos is left out of the sitemap (and noindex) while it has no videos.
+for (const required of ['/medicare-bergen-county', '/medicare-new-jersey', '/plans']) {
   if (!paths.includes(required)) fail(`sitemap missing ${required}`);
 }
 

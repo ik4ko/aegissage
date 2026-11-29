@@ -33,7 +33,7 @@ Medicare Advantage and Part D plan availability is set by CMS at the county leve
 ## Key pages
 
 - [Medicare Basics](https://www.aegissage.com/medicare-basics): plain-English guides on enrollment, penalties, Medicare parts, and common traps.
-- [Free Medicare appointment checklist](https://www.aegissage.com/medicare-checklist): a printable worksheet for listing doctors, prescriptions, ZIP code and current coverage, plus the questions worth asking before comparing plans. No email address is required and nothing on the page is collected.
+- [No-cost Medicare appointment checklist](https://www.aegissage.com/medicare-checklist): a printable worksheet for listing doctors, prescriptions, ZIP code and current coverage, plus the questions worth asking before comparing plans. No email address is required and nothing on the page is collected.
 - [Articles](https://www.aegissage.com/blog): opinion and explanation about Medicare marketing, decisions, and trade-offs.
 - [Videos](https://www.aegissage.com/videos): a growing library of plain-English Medicare explanations from Erekle.
 - [Medicare News & Updates](https://www.aegissage.com/news): short deadline and rule-change updates.
@@ -94,7 +94,7 @@ Medicare Advantage and Part D plan availability is set by CMS at the county leve
 - [Contact](https://www.aegissage.com/contact): phone, text, email, and contact form.
 - [YouTube](https://www.youtube.com/@65MAPD): Medicare videos from Erekle.
 - [Instagram](https://www.instagram.com/aegissage): Aegis Sage social updates.
-- [Enrollment window tool](https://www.aegissage.com/tools/eligibility-check): a free, no-email-required questionnaire.
+- [Enrollment window tool](https://www.aegissage.com/tools/eligibility-check): a no-cost, no-email-required questionnaire.
 - [Late enrollment penalty calculator](https://www.aegissage.com/tools/penalty-calculator): estimates the Part B and Part D late enrollment penalties in dollars per month from the dates someone became eligible, held other coverage, and enrolled. Uses the CMS figures for the current plan year and states plainly that the penalties are permanent. It is an estimate for education, not a determination — Social Security and CMS decide the actual amount.
 - [IRMAA income surcharge calculator](https://www.aegissage.com/tools/irmaa-calculator): checks a modified adjusted gross income against the current IRMAA brackets for all three filing statuses and reports the Part B premium, the Part D surcharge, the combined annual cost, and the distance to the next threshold. Uses the CMS brackets for the current plan year, which are set by the tax return from two years earlier. Reports the gap to the next bracket as a fact about the brackets and does not suggest income strategies. It is an estimate for education, not a determination — Social Security decides the actual amount from the income the IRS reports to them.
 - [Original Medicare vs. Medicare Advantage](https://www.aegissage.com/tools/plan-comparison): structural comparison without plan rankings.
@@ -125,7 +125,7 @@ These listings all refer to Erekle Niniashvili and Aegis Sage in Edgewater, New 
 - [Google Business Profile: Aegis Sage Medicare](https://maps.google.com/?cid=12352955748415986977)
 - [MyMedicareBroker: Erekle Niniashvili](https://mymedicarebroker.com/agent/erekle-niniashvili)
 - [Medicare Agents Hub: Erekle Niniashvili](https://medicareagentshub.com/agents/erekle-niniashvili)
-- [Nextdoor: Aegis Sage Medicare](https://nextdoor.com/page/aegis-sage-medicare-edgewater-nj)
+- [Nextdoor: Aegis Sage Medicare](https://nextdoor.com/pages/aegis-sage-medicare-edgewater-nj)
 - [X: @AegisSage](https://x.com/AegisSage)
 - [Instagram: @aegissage](https://www.instagram.com/aegissage)
 - [YouTube: @65MAPD](https://www.youtube.com/@65MAPD)

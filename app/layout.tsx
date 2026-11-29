@@ -34,7 +34,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} — ${site.tagline}`,
-    template: `%s · ${site.name}`,
+    // site.searchName, not site.name: "Aegis Sage" alone collides with an
+    // unrelated company in search (CLAUDE.md, crawler and search policy).
+    template: `%s · ${site.searchName}`,
   },
   description: site.description,
   applicationName: site.name,

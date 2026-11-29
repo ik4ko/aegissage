@@ -104,7 +104,7 @@ export default function ContactPage() {
               plans. It is called a Scope of Appointment, and it only records which kinds of
               coverage you want to hear about. You can say no, and you can stop at any time.
             </p>
-            <h3>Free help that is not me</h3>
+            <h3>No-cost help that is not me</h3>
             <p>
               1-800-MEDICARE (1-800-633-4227) answers questions every day. I am happy to point
               you to it.
