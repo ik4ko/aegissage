@@ -391,6 +391,12 @@ export const locationLandings: LocationLanding[] = [
       'Fort Lee is the western anchorage of the George Washington Bridge — Manhattan is close enough to see, and for a lot of longtime residents, close enough that their doctors are there too. That closeness is exactly what makes the Medicare Advantage network question sharper here than almost anywhere else I work.',
     sections: [
       {
+        heading: 'Can I meet a Medicare broker in person in Fort Lee?',
+        paragraphs: [
+          `Yes. I am based in Edgewater, next door, so Fort Lee is close by. We can sit down at your home or wherever is easiest for you, or talk by phone. Call or text ${PHONE} and tell me what you are trying to decide.`,
+        ],
+      },
+      {
         heading: 'Does living next to the bridge change my Medicare plan options?',
         paragraphs: [
           'No. Fort Lee is in Bergen County, New Jersey, so your Medicare Advantage and Part D choices are the plans approved for Bergen County. How close Manhattan feels does not change that. What it can change is whether your Manhattan doctors are in a plan’s network.',
@@ -425,6 +431,21 @@ export const locationLandings: LocationLanding[] = [
       'If I move a few blocks in either direction, does anything about my coverage change?',
     ],
     context: { Location: 'Fort Lee' },
+    localHelp: [
+      BERGEN_AGING,
+      SSA_LOCATOR,
+      library(
+        'Fort Lee Public Library',
+        'Fort Lee’s public library, at 320 Main Street.',
+        '201-592-3614',
+        'https://fortleelibrary.org/',
+      ),
+    ],
+    relatedAnswers: [
+      'moving-between-new-jersey-new-york-pennsylvania',
+      'how-to-check-if-a-doctor-is-in-a-medicare-plan',
+      'turning-65-new-jersey',
+    ],
   },
 
   // ── Edgewater ───────────────────────────────────────────────────────────
@@ -443,6 +464,25 @@ export const locationLandings: LocationLanding[] = [
     intro:
       'Edgewater is a narrow strip of land along the Hudson River, with the Palisades cliff at its back and a ferry to Manhattan at its front. I grew up here, so I know firsthand how many people in this town have a foot on each side of the river — a ferry commute, a doctor in the city, family in both places.',
     sections: [
+      {
+        heading: 'Is there a Medicare broker based in Edgewater, NJ?',
+        paragraphs: [
+          `Yes. I am Erekle Niniashvili, a licensed insurance broker based in Edgewater. I compare Medicare Advantage, Medicare Supplement (Medigap) and Part D options with you one on one, in English, Georgian or Russian. Call or text me at ${PHONE}.`,
+          'I meet people in person in Edgewater and anywhere within about an hour of it, New York City included, or we can talk by phone. There is no fee for the conversation and no obligation to enroll in anything.',
+        ],
+      },
+      {
+        heading: 'Is Edgewater in Bergen County or Hudson County for Medicare?',
+        paragraphs: [
+          'Edgewater is a borough in Bergen County, so you choose from the Bergen County plan list. North Bergen, just to the south, is a separate township in Hudson County, and it has its own list. The names are similar, but the counties are not.',
+        ],
+      },
+      {
+        heading: 'Where can I get no-cost Medicare help in Edgewater?',
+        paragraphs: [
+          'The Bergen County Division of Senior Services is the county office on aging for Edgewater. Social Security signs people up for Part A and Part B, and 1-800-MEDICARE answers questions every day. None of them sells insurance. Their details are listed below.',
+        ],
+      },
       {
         heading: 'Does moving to Edgewater change my Medicare options?',
         paragraphs: [
@@ -472,6 +512,21 @@ export const locationLandings: LocationLanding[] = [
       'My spouse and I split time between here and another state. How does that affect enrollment?',
     ],
     context: { Location: 'Edgewater' },
+    localHelp: [
+      BERGEN_AGING,
+      SSA_LOCATOR,
+      library(
+        'Edgewater Public Library',
+        'Edgewater’s public library, at 49 Hudson Avenue.',
+        '201-224-6144',
+        'https://edgewaterlibrary.org/',
+      ),
+    ],
+    relatedAnswers: [
+      'medicare-advantage-vs-medicare-supplement-bergen-county',
+      'how-to-check-if-a-doctor-is-in-a-medicare-plan',
+      'moved-medicare-new-jersey-new-york',
+    ],
   },
 
   // ── Cliffside Park ──────────────────────────────────────────────────────
@@ -490,6 +545,12 @@ export const locationLandings: LocationLanding[] = [
     intro:
       'Cliffside Park is about one square mile and among the most densely populated municipalities in the state — and roughly one in five residents is 65 or older. In a town this size, Medicare questions tend to travel fast between neighbors, which is exactly why I would rather you get a straight answer than a secondhand one.',
     sections: [
+      {
+        heading: 'Is there a Medicare broker near Cliffside Park who comes to you?',
+        paragraphs: [
+          `Yes. I live in Edgewater, at the foot of the Palisades below Cliffside Park, and I can meet you up the hill at home. Phone works too. Reach me at ${PHONE}, by call or text, in English, Georgian or Russian.`,
+        ],
+      },
       {
         heading: 'Does living in such a dense town change my plan choices?',
         paragraphs: [
@@ -517,6 +578,21 @@ export const locationLandings: LocationLanding[] = [
       'If I move from Cliffside Park to a nearby Bergen County town, does my plan change?',
     ],
     context: { Location: 'Cliffside Park' },
+    localHelp: [
+      BERGEN_AGING,
+      SSA_LOCATOR,
+      library(
+        'Cliffside Park Public Library',
+        'Cliffside Park’s public library, at 505 Palisade Avenue.',
+        '201-945-2867',
+        'https://cliffsideparklibrary.org/',
+      ),
+    ],
+    relatedAnswers: [
+      'what-to-bring-to-a-medicare-appointment',
+      'extra-help-medicare-savings-programs-new-jersey',
+      'how-to-choose-medicare-agent-bergen-hudson-county',
+    ],
   },
 
   /* ════════════════════════════════════════════════════════════════════════
@@ -1373,7 +1449,15 @@ export function locationMetadata(slug: string): Metadata {
   if (!location) return {};
 
   const path = `/medicare-${location.slug}`;
-  const title = location.seoTitle ?? `Medicare in ${location.name}`;
+  /*
+    Town pages default to "Medicare in Edgewater, NJ", not "Medicare in
+    Edgewater": there is an Edgewater in several states, and the bare name in a
+    title or an AI answer gives no way to tell them apart. `seoTitle`, set from
+    Search Console data, still wins.
+  */
+  const title =
+    location.seoTitle ??
+    (location.kind === 'city' ? `Medicare in ${location.region}` : `Medicare in ${location.name}`);
   const ogImage =
     `${site.url}/api/og?title=${encodeURIComponent(title)}` +
     `&kicker=${encodeURIComponent(location.region)}` +

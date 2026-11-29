@@ -351,18 +351,26 @@ export function serviceJsonLd() {
 export function localBusinessJsonLd(options: {
   /** Page path, e.g. "/medicare-fort-lee". */
   path: string;
-  /** The place this page is about, e.g. "Fort Lee, New Jersey". */
-  areaServed: string;
+  /** The place this page is about, as a nested schema.org Place. */
+  areaServed: string | Record<string, unknown>;
+  /** The same place as one string, e.g. "Fort Lee, Bergen County, New Jersey". Defaults to areaServed when that is a string. */
+  areaServedName?: string;
 }) {
   return {
     '@context': 'https://schema.org',
     '@type': ['ProfessionalService', 'InsuranceAgency'],
     '@id': `${site.url}${options.path}#business`,
     name: site.name,
+    alternateName: [site.searchName, site.legacyName],
+    description: `${site.searchName}: Medicare help from ${advisor.name}, a licensed insurance broker based in ${advisor.basedInTown}, New Jersey, for people in ${options.areaServedName ?? (typeof options.areaServed === 'string' ? options.areaServed : advisor.basedInTown)}.`,
     url: `${site.url}${options.path}`,
     image: businessImage,
     telephone: phone,
-    email: advisor.email,
+    ...(advisor.emailConfigured ? { email: advisor.email } : {}),
+    // Town, state and country only, the same as the sitewide node.
+    address: baseAddress,
+    availableLanguage: languageNames,
+    sameAs,
     areaServed: options.areaServed,
     knowsAbout,
     parentOrganization: { '@id': organizationId },
