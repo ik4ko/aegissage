@@ -4,7 +4,24 @@ import { PenaltyCalculator } from '@/components/tools/penalty-calculator';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
 import { breadcrumbJsonLd } from '@/lib/seo';
-import { COSTS_YEAR } from '@/lib/medicare-costs';
+import {
+  COSTS_YEAR,
+  PART_B_PENALTY_RATE_PER_YEAR,
+  PART_B_STANDARD_PREMIUM,
+  partBMonthlyPremium,
+  partDPenaltyForFullMonths,
+  roundToDime,
+} from '@/lib/medicare-costs';
+
+/*
+  Worked examples, computed from the same constants as the calculator so the
+  copy cannot go stale in a November update (it did once: it kept the 2026
+  dollar figures under a 2027 label).
+*/
+const money = (n: number) => `$${n.toFixed(2)}`;
+const EXAMPLE_D_14 = partDPenaltyForFullMonths(14);
+const EXAMPLE_B_24_PENALTY = roundToDime(2 * PART_B_PENALTY_RATE_PER_YEAR * PART_B_STANDARD_PREMIUM);
+const EXAMPLE_B_24_TOTAL = partBMonthlyPremium(EXAMPLE_B_24_PENALTY);
 import { site } from '@/lib/site';
 
 /*
@@ -72,9 +89,9 @@ export default function PenaltyCalculatorPage() {
             IRMAA is a separate factor that may change what you pay.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Official {COSTS_YEAR} examples: 14 full Part D uncovered months estimates $5.50 per
-            month; 24 full Part B delayed months estimates a 20% penalty and a $243.50 standard
-            monthly premium including the penalty.
+            {COSTS_YEAR} examples: 14 full Part D uncovered months estimates{' '}
+            {money(EXAMPLE_D_14)} per month; 24 full Part B delayed months estimates a 20% penalty
+            and a {money(EXAMPLE_B_24_TOTAL)} standard monthly premium including the penalty.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
             For Part D, the penalty trigger is generally 63 or more consecutive days without
