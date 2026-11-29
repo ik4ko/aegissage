@@ -691,6 +691,19 @@ export const locationLandings: LocationLanding[] = [
           `Call or text me at ${PHONE}. I speak English, Georgian and Russian, and we can also meet in person in Hackensack. Have your Medicare card, your doctor list and your pill bottles or a drug list nearby. There is no fee to talk.`,
         ],
       },
+      {
+        heading: 'When should someone in Hackensack talk to a Medicare broker?',
+        paragraphs: [
+          'Two times matter most. The first is the seven-month window around your 65th birthday, when you first sign up. The second is October 15 to December 7 each year, when anyone with Medicare Advantage or a drug plan can switch for January 1. A letter saying your plan is changing is a good reason to call any time.',
+        ],
+      },
+      {
+        heading: 'How do Hackensack residents apply for help with Medicare costs?',
+        paragraphs: [
+          'Through NJSave, New Jersey’s single application for its programs that help with Medicare premiums and prescription costs, including the Medicare Savings Programs and PAAD. You can apply online or call the NJSave line at 1-800-792-9745. The county office on aging, listed below, can help you fill it in.',
+        ],
+        link: { href: '/answers/extra-help-medicare-savings-programs-new-jersey', label: 'How NJSave, Extra Help and PAAD work' },
+      },
     ],
     questions: [
       'Is the plan menu in Hackensack different from the rest of Bergen County?',
@@ -750,6 +763,26 @@ export const locationLandings: LocationLanding[] = [
         paragraphs: [
           `Call me at ${PHONE}, or fill in the form on this page and I will call you back. Tell me your ZIP code, your doctors and your drugs. I also meet people in person in Englewood. There is no fee to talk with me.`,
         ],
+      },
+      {
+        heading: 'What is the difference between an independent broker and a captive agent in Englewood?',
+        paragraphs: [
+          'A captive agent represents one insurance company and can show only its plans. An independent broker, like me, works with several companies and can compare their plans side by side for your doctors and drugs. Neither one can show every plan available, so Medicare.gov always has the full list.',
+        ],
+      },
+      {
+        heading: 'Do I pay more if I enroll through a broker?',
+        paragraphs: [
+          'No. Your premium is the same whether you enroll through a broker or directly with the insurance company. The insurance company pays the broker, and I do not charge you a fee.',
+        ],
+        link: { href: '/how-we-are-paid', label: 'How I am paid' },
+      },
+      {
+        heading: 'Where can Englewood residents get help paying Part B premiums and drug costs?',
+        paragraphs: [
+          'New Jersey’s NJSave application covers the Medicare Savings Programs, which can pay the Part B premium, and the state’s prescription programs. Social Security runs Extra Help, the federal program for drug costs. Income and resource limits apply and change each year.',
+        ],
+        link: { href: '/answers/extra-help-medicare-savings-programs-new-jersey', label: 'Help paying Medicare costs in New Jersey' },
       },
     ],
     questions: [
@@ -869,6 +902,14 @@ export const locationLandings: LocationLanding[] = [
           `Yes. Call or text me at ${PHONE} with the letter in front of you, read me the top of it, and we will work out which window applies. If the letter is long, we can go through it together in person in Paramus.`,
         ],
       },
+      {
+        heading: 'Turning 65 in Paramus: Medigap or Medicare Advantage?',
+        paragraphs: [
+          'With Original Medicare and a Medigap policy, you can see any provider in the country who accepts Medicare, you pay a monthly Medigap premium, and you usually add a separate Part D drug plan. A Medicare Advantage plan uses a network, has a yearly limit on what you pay, and often includes drug coverage.',
+          'Timing matters for Medigap. Your Medigap Open Enrollment Period is the six months starting with the month you are 65 and have Part B. After that, a New Jersey insurer can usually turn you down or charge more based on your health.',
+        ],
+        link: { href: '/answers/medicare-advantage-vs-medicare-supplement-bergen-county', label: 'Medicare Advantage vs. Medigap in Bergen County' },
+      },
     ],
     questions: [
       'My plan says it is not renewing. What happens if I do nothing?',
@@ -928,6 +969,13 @@ export const locationLandings: LocationLanding[] = [
           `Call or text me at ${PHONE}, and we can talk on the phone or meet in Fair Lawn, whichever is easier. If you are planning a move, tell me both addresses, and I will tell you what changes and what does not.`,
         ],
       },
+      {
+        heading: 'When can Fair Lawn residents enroll in Medicare or compare plans?',
+        paragraphs: [
+          'At 65, your Initial Enrollment Period runs seven months, centered on your birthday month. After that, October 15 to December 7 is the yearly window to change Medicare Advantage or Part D plans. If you are in a Medicare Advantage plan, January 1 to March 31 also allows one change.',
+        ],
+        link: { href: '/medicare-enrollment-calendar', label: 'Every Medicare enrollment window' },
+      },
     ],
     questions: [
       'I am moving from Fair Lawn to Paterson. Does my plan follow me?',
@@ -985,6 +1033,13 @@ export const locationLandings: LocationLanding[] = [
         heading: 'How do I check that a Medicare agent is licensed?',
         paragraphs: [
           'Ask for a license number and look it up with the state, and ask whether there is a fee. With me there is no fee, and my license can be checked on the About page. I can also meet you and your parent in person in Palisades Park.',
+        ],
+      },
+      {
+        heading: 'How are Medicare Advantage, Medigap and Part D different for a parent turning 65?',
+        paragraphs: [
+          'They are three different pieces. Part D is drug coverage on its own. Medigap is a policy that pays some of what Original Medicare leaves for you to pay, and it usually goes with a separate Part D plan. Medicare Advantage replaces how you get Original Medicare, uses a network, and usually includes drug coverage.',
+          'Most families end up choosing between two routes: Original Medicare with Medigap and Part D, or a Medicare Advantage plan. Your parent’s doctors and prescriptions usually decide which route fits.',
         ],
       },
     ],
@@ -1047,6 +1102,18 @@ export const locationLandings: LocationLanding[] = [
           `Call or text me at ${PHONE}. I work with people across Hudson County by phone or in person, in English, Georgian or Russian.`,
         ],
       },
+      {
+        heading: 'When can Jersey City residents sign up for or change Medicare?',
+        paragraphs: [
+          'You first sign up in the seven months around your 65th birthday: three months before your birthday month, that month, and three after. Once you are on Medicare, October 15 to December 7 each year is when you can switch Medicare Advantage or drug plans, with the change starting January 1.',
+        ],
+      },
+      {
+        heading: 'Will a Jersey City plan cover my doctor in Manhattan?',
+        paragraphs: [
+          'Original Medicare covers any doctor who accepts Medicare, on either side of the Hudson. A Medicare Advantage plan sold in Hudson County has its own network, and a Manhattan doctor may or may not be in it. Check each doctor by name with the plan before you enroll, not after.',
+        ],
+      },
     ],
     questions: [
       'Are the plans in Jersey City the same as in Bergen County?',
@@ -1106,6 +1173,13 @@ export const locationLandings: LocationLanding[] = [
         paragraphs: [
           `Call or text me at ${PHONE} and tell me when your job coverage ends. I will lay out the dates for you, so nothing is missed. We can also meet in person in Hoboken if that is easier for you.`,
         ],
+      },
+      {
+        heading: 'How can Hoboken residents get help paying Medicare premiums and drug costs?',
+        paragraphs: [
+          'Apply through NJSave, New Jersey’s one application for the Medicare Savings Programs and the state’s prescription programs, online or at 1-800-792-9745. Extra Help, the federal program for drug costs, is run by Social Security. Each has income and resource limits that change every year.',
+        ],
+        link: { href: '/answers/extra-help-medicare-savings-programs-new-jersey', label: 'How NJSave and Extra Help work' },
       },
     ],
     questions: [
@@ -1228,6 +1302,13 @@ export const locationLandings: LocationLanding[] = [
         paragraphs: [
           `Call or text me at ${PHONE}. Tell me your ZIP code first, and I will only show you plans that are actually sold where you live. In-person meetings in West New York are fine as well, and there is no fee to talk.`,
         ],
+      },
+      {
+        heading: 'What programs help West New York residents pay Medicare costs?',
+        paragraphs: [
+          'Two kinds. New Jersey’s programs, including the Medicare Savings Programs that can pay your Part B premium and the state’s prescription programs, all start with one application called NJSave. The federal Extra Help program, run by Social Security, lowers Part D drug costs.',
+        ],
+        link: { href: '/answers/extra-help-medicare-savings-programs-new-jersey', label: 'Help paying Medicare costs in New Jersey' },
       },
     ],
     questions: [
@@ -1353,6 +1434,13 @@ export const locationLandings: LocationLanding[] = [
         paragraphs: [
           `Call or text me at ${PHONE}. Have your doctors’ names and addresses ready, including the ones in New York, so we can check them. If you would rather sit down together, I meet people in person in Weehawken, at no cost.`,
         ],
+      },
+      {
+        heading: 'Should I use an independent broker or the insurance company directly in Weehawken?',
+        paragraphs: [
+          'Either way, your premium is the same. Going directly to one insurance company gets you that company’s plans. An independent broker works with several companies and can line their plans up against your Manhattan and New Jersey doctors at once, at no charge to you.',
+        ],
+        link: { href: '/how-we-are-paid', label: 'How I am paid' },
       },
     ],
     questions: [
