@@ -60,7 +60,12 @@ export default function Turning65BergenCountyPage() {
       <JsonLd
         data={localBusinessJsonLd({
           path: '/turning-65-bergen-county',
-          areaServed: 'Bergen County, New Jersey',
+          areaServed: {
+            '@type': 'AdministrativeArea',
+            name: 'Bergen County',
+            containedInPlace: { '@type': 'State', name: 'New Jersey' },
+          },
+          areaServedName: 'Bergen County, New Jersey',
         })}
       />
 

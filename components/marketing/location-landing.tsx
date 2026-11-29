@@ -67,6 +67,53 @@ function fullAreaServed(location: LocationLanding): string {
   return parts.join(', ');
 }
 
+type SchemaPlace = {
+  '@type': 'City' | 'AdministrativeArea' | 'State';
+  name: string;
+  containedInPlace?: SchemaPlace;
+};
+
+/**
+ * The same chain as fullAreaServed, as nested schema.org places:
+ * Edgewater (City) → Bergen County (AdministrativeArea) → New Jersey (State).
+ *
+ * A bare string leaves a crawler to guess which Edgewater; the nesting states
+ * the county outright, which is what Medicare plan availability turns on and
+ * what keeps Edgewater (Bergen) apart from North Bergen (Hudson). Place names
+ * only: no postal code, no coordinates (CLAUDE.md, canonical identity).
+ */
+function areaServedPlace(location: LocationLanding): SchemaPlace {
+  const levels: { type: SchemaPlace['@type']; name: string }[] = [];
+  const typeOf = (kind: LocationLanding['kind']): SchemaPlace['@type'] =>
+    kind === 'state' ? 'State' : kind === 'county' ? 'AdministrativeArea' : 'City';
+  levels.push({ type: typeOf(location.kind), name: location.name });
+  if (location.county) levels.push({ type: 'AdministrativeArea', name: location.county });
+  let parentSlug = location.parentSlug;
+  let depth = 0;
+  while (parentSlug && depth < 5) {
+    const parent = getLocationLanding(parentSlug);
+    if (!parent) break;
+    if (!levels.some((level) => level.name === parent.name)) {
+      // A borough's parent city (Brooklyn → New York City) is an area, not a second city.
+      const type = typeOf(parent.kind);
+      levels.push({ type: type === 'City' && levels.length > 0 ? 'AdministrativeArea' : type, name: parent.name });
+    }
+    parentSlug = parent.parentSlug;
+    depth += 1;
+  }
+  if (!levels.some((level) => level.type === 'State')) {
+    levels.push({ type: 'State', name: location.inState });
+  }
+  return levels.reduceRight<SchemaPlace | undefined>(
+    (inner, level) => ({
+      '@type': level.type,
+      name: level.name,
+      ...(inner ? { containedInPlace: inner } : {}),
+    }),
+    undefined,
+  ) as SchemaPlace;
+}
+
 export function LocationLandingPage({ location }: { location: LocationLanding }) {
   const url = `${site.url}/medicare-${location.slug}`;
   const parent = location.parentSlug ? getLocationLanding(location.parentSlug) : undefined;
@@ -139,7 +186,8 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
       <JsonLd
         data={localBusinessJsonLd({
           path: `/medicare-${location.slug}`,
-          areaServed: fullAreaServed(location),
+          areaServed: areaServedPlace(location),
+          areaServedName: fullAreaServed(location),
         })}
       />
 
