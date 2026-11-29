@@ -38,6 +38,17 @@ const components = {
     </aside>
   ),
 
+  /**
+   * Tables scroll sideways inside their own box on a phone instead of
+   * widening the whole page. The table itself keeps no class, so the
+   * .article-body table styles still apply.
+   */
+  table: (props: React.TableHTMLAttributes<HTMLTableElement>) => (
+    <div className="my-8 overflow-x-auto">
+      <table {...props} />
+    </div>
+  ),
+
   /** Internal links go through next/link; external ones open safely. */
   a: ({ href = '', children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
     if (href.startsWith('/')) {
