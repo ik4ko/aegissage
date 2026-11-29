@@ -32,7 +32,7 @@
  *   3. IRMAA's married-filing-separately table was missing its top bracket.
  *   4. IRMAA treated every bracket ceiling as inclusive, when SSA closes the
  *      top brackets with "greater than or equal to" — putting a MAGI of
- *      exactly $500,000 / $750,000 / $391,000 one bracket too low.
+ *      exactly $500,000 / $750,000 / $388,000 one bracket too low.
  *
  * A fifth was found here and is worth recording because it is the trap this
  * whole area sets: an intermediate "fix" for (2) removed the second
@@ -116,24 +116,26 @@ function section(name) {
 //  PART 1 — Published figures
 // ═════════════════════════════════════════════════════════════════════════
 // Cross-checked against the CMS November 2025 release, SSA POMS HI 01101.020
-// and the RRB 2026 premium notice. If CMS publishes new figures, these are
+// and the RRB premium notice; now the CMS November 17 2026 release (2027).
+// Previous year: If CMS publishes new figures, these are
 // the lines to update — and updating them is the signal to re-read both
 // files' November banners.
 
 section('Published constants');
-check('Part B standard premium', PART_B_STANDARD_PREMIUM, 202.9);
-check('Part D base beneficiary premium', PART_D_BASE_PREMIUM, 38.99);
+check('Part B standard premium', PART_B_STANDARD_PREMIUM, 209.4);
+check('Part D base beneficiary premium', PART_D_BASE_PREMIUM, 41.33);
 check('Part B penalty rate per full year', PART_B_PENALTY_RATE_PER_YEAR, 0.1);
 check('Part D penalty rate per month', PART_D_PENALTY_RATE_PER_MONTH, 0.01);
 check('Part D trigger in days (42 CFR 423.46(a))', PART_D_TRIGGER_DAYS, 63);
 check('IRMAA lookback is exactly two years', IRMAA_YEAR - IRMAA_MAGI_YEAR, 2);
 check('Both modules describe the same plan year', COSTS_YEAR, IRMAA_YEAR);
 
-section('Required 2026 Part D full-month outputs');
-for (const [months, expected] of [[0, 0], [1, 0.4], [2, 0.8], [14, 5.5], [29, 11.3]]) {
+section('Required 2027 Part D full-month outputs');
+for (const [months, expected] of [[0, 0], [1, 0.4], [2, 0.8], [14, 5.8], [29, 12]]) {
   check(`${months} full uncovered months`, partDPenaltyForFullMonths(months), expected);
 }
-check('official 14-month example is $5.50', partDPenaltyForFullMonths(14), 5.5);
+// 14 × 1% × $41.33 = $5.786, rounded to the nearest $0.10.
+check('14-month example is $5.80', partDPenaltyForFullMonths(14), 5.8);
 
 // ═════════════════════════════════════════════════════════════════════════
 //  PART 2 — Calendar helpers
@@ -192,14 +194,14 @@ check('enrolled on the last IEP month → no penalty', partB({ enrolled: { year:
 check('11 months late → 0 full years', partB({ enrolled: { year: 2021, month: 3 } }).fullYears, 0);
 check('11 months late → still no penalty', partB({ enrolled: { year: 2021, month: 3 } }).monthlyPenalty, 0);
 check('exactly 12 months late → 1 full year', partB({ enrolled: { year: 2021, month: 4 } }).fullYears, 1);
-check('exactly 12 months late → 10% of the premium', partB({ enrolled: { year: 2021, month: 4 } }).monthlyPenalty, 20.3);
+check('exactly 12 months late → 10% of the premium', partB({ enrolled: { year: 2021, month: 4 } }).monthlyPenalty, 20.9);
 check('13 months late → still 1 full year', partB({ enrolled: { year: 2021, month: 5 } }).fullYears, 1);
 check('23 months late → still 1 full year', partB({ enrolled: { year: 2022, month: 3 } }).fullYears, 1);
 check('24 months late → 2 full years', partB({ enrolled: { year: 2022, month: 4 } }).fullYears, 2);
-check('24 months late → 20% of the premium', partB({ enrolled: { year: 2022, month: 4 } }).monthlyPenalty, 40.6);
-check('24 months late → $243.50 total Part B premium', partBMonthlyPremium(partB({ enrolled: { year: 2022, month: 4 } }).monthlyPenalty), 243.5);
-check('36 months late → 30% penalty', partB({ enrolled: { year: 2023, month: 4 } }).monthlyPenalty, 60.9);
-check('yearly is twelve times monthly', partB({ enrolled: { year: 2022, month: 4 } }).yearlyPenalty, 487.2);
+check('24 months late → 20% of the premium', partB({ enrolled: { year: 2022, month: 4 } }).monthlyPenalty, 41.9);
+check('24 months late → $251.30 total Part B premium', partBMonthlyPremium(partB({ enrolled: { year: 2022, month: 4 } }).monthlyPenalty), 251.3);
+check('36 months late → 30% penalty', partB({ enrolled: { year: 2023, month: 4 } }).monthlyPenalty, 62.8);
+check('yearly is twelve times monthly', partB({ enrolled: { year: 2022, month: 4 } }).yearlyPenalty, 502.8);
 
 section('Part B — protective coverage');
 check('coverage throughout → no penalty', partB({ coverage: 'throughout' }).monthlyPenalty, 0);
@@ -284,8 +286,8 @@ check('61-day gap → no penalty', partD({ enrolled: { year: 2020, month: 7 } })
 // May 1 → Aug 1 is 92 days: over it, and May, Jun, Jul are full months.
 check('92-day gap → 3 months', partD({ enrolled: { year: 2020, month: 8 } }).uncoveredMonths, 3);
 check('12 months late', partD({ enrolled: { year: 2021, month: 5 } }).uncoveredMonths, 12);
-check('12 months late → 12% of the base premium', partD({ enrolled: { year: 2021, month: 5 } }).monthlyPenalty, 4.7);
-check('yearly is twelve times monthly', partD({ enrolled: { year: 2021, month: 5 } }).yearlyPenalty, 56.4);
+check('12 months late → 12% of the base premium', partD({ enrolled: { year: 2021, month: 5 } }).monthlyPenalty, 5);
+check('yearly is twelve times monthly', partD({ enrolled: { year: 2021, month: 5 } }).yearlyPenalty, 60);
 check('coverage throughout → no penalty', partD({ coverage: 'throughout' }).monthlyPenalty, 0);
 check('Extra Help → no Part D penalty', partD({ extraHelp: true }).monthlyPenalty, 0);
 check('coverage throughout → not still accruing', partD({ coverage: 'throughout' }).stillAccruing, false);
@@ -327,15 +329,15 @@ for (const [status, tiers] of Object.entries(IRMAA_TIERS)) {
 section('IRMAA — inclusive ceilings on the middle rows');
 // SSA writes these rows as "more than $X but less than or equal to $Y", so
 // the published figure belongs to the LOWER bracket.
-check('single $109,000 is standard', estimateIrmaa(109000, 'single').tierIndex, 0);
-check('single $109,001 is tier 1', estimateIrmaa(109001, 'single').tierIndex, 1);
-check('single $137,000 is still tier 1', estimateIrmaa(137000, 'single').tierIndex, 1);
-check('single $137,001 is tier 2', estimateIrmaa(137001, 'single').tierIndex, 2);
-check('single $171,000 is still tier 2', estimateIrmaa(171000, 'single').tierIndex, 2);
-check('single $205,000 is still tier 3', estimateIrmaa(205000, 'single').tierIndex, 3);
-check('joint $218,000 is standard', estimateIrmaa(218000, 'joint').tierIndex, 0);
-check('joint $274,000 is still tier 1', estimateIrmaa(274000, 'joint').tierIndex, 1);
-check('joint $410,000 is still tier 3', estimateIrmaa(410000, 'joint').tierIndex, 3);
+check('single $112,000 is standard', estimateIrmaa(112000, 'single').tierIndex, 0);
+check('single $112,001 is tier 1', estimateIrmaa(112001, 'single').tierIndex, 1);
+check('single $141,000 is still tier 1', estimateIrmaa(141000, 'single').tierIndex, 1);
+check('single $141,001 is tier 2', estimateIrmaa(141001, 'single').tierIndex, 2);
+check('single $177,000 is still tier 2', estimateIrmaa(177000, 'single').tierIndex, 2);
+check('single $212,000 is still tier 3', estimateIrmaa(212000, 'single').tierIndex, 3);
+check('joint $224,000 is standard', estimateIrmaa(224000, 'joint').tierIndex, 0);
+check('joint $282,000 is still tier 1', estimateIrmaa(282000, 'joint').tierIndex, 1);
+check('joint $424,000 is still tier 3', estimateIrmaa(424000, 'joint').tierIndex, 3);
 
 section('IRMAA — REGRESSION: exclusive ceilings on the top rows');
 // SSA closes the top bracket with "greater than or equal to", so the round
@@ -345,42 +347,42 @@ check('REGRESSION single $499,999 is tier 4', estimateIrmaa(499999, 'single').ti
 check('REGRESSION single $500,000 is the TOP tier', estimateIrmaa(500000, 'single').tierIndex, 5);
 check('REGRESSION joint $749,999 is tier 4', estimateIrmaa(749999, 'joint').tierIndex, 4);
 check('REGRESSION joint $750,000 is the TOP tier', estimateIrmaa(750000, 'joint').tierIndex, 5);
-check('REGRESSION separate $390,999 is the cliff tier', estimateIrmaa(390999, 'separate').tierIndex, 1);
-check('REGRESSION separate $391,000 is the TOP tier', estimateIrmaa(391000, 'separate').tierIndex, 2);
+check('REGRESSION separate $387,999 is the cliff tier', estimateIrmaa(387999, 'separate').tierIndex, 1);
+check('REGRESSION separate $388,000 is the TOP tier', estimateIrmaa(388000, 'separate').tierIndex, 2);
 
 section('IRMAA — REGRESSION: married filing separately has three tiers');
 // An earlier draft stopped at two and would have under-reported the top
-// MFS bracket by $40.70/mo on Part B and $7.70/mo on Part D.
+// MFS bracket by $41.80/mo on Part B and $8.10/mo on Part D (2027 figures).
 check('REGRESSION separate tier count', IRMAA_TIERS_SEPARATE.length, 3);
-check('REGRESSION separate top bracket exists', IRMAA_TIERS_SEPARATE.at(-1).partBSurcharge, 487.0);
-check('REGRESSION separate top Part D surcharge', IRMAA_TIERS_SEPARATE.at(-1).partDSurcharge, 91.0);
-check('separate skips straight to the tier-4 surcharge', estimateIrmaa(110000, 'separate').partBSurcharge, 446.3);
+check('REGRESSION separate top bracket exists', IRMAA_TIERS_SEPARATE.at(-1).partBSurcharge, 502.4);
+check('REGRESSION separate top Part D surcharge', IRMAA_TIERS_SEPARATE.at(-1).partDSurcharge, 96.4);
+check('separate skips straight to the tier-4 surcharge', estimateIrmaa(113000, 'separate').partBSurcharge, 460.6);
 
 section('IRMAA — Part B totals reconcile to the published figures');
 // SSA and RRB publish Part B TOTALS; this module stores surcharges. If these
 // disagree, one of the two is wrong and the tool is quoting a bad premium.
-check('single tier 1 total', estimateIrmaa(120000, 'single').partBPremium, 284.1);
-check('single tier 2 total', estimateIrmaa(150000, 'single').partBPremium, 405.8);
-check('single tier 3 total', estimateIrmaa(190000, 'single').partBPremium, 527.5);
-check('single tier 4 total', estimateIrmaa(300000, 'single').partBPremium, 649.2);
-check('single top total', estimateIrmaa(600000, 'single').partBPremium, 689.9);
-check('joint tier 1 total', estimateIrmaa(250000, 'joint').partBPremium, 284.1);
-check('joint top total', estimateIrmaa(800000, 'joint').partBPremium, 689.9);
-check('separate cliff total', estimateIrmaa(200000, 'separate').partBPremium, 649.2);
-check('separate top total', estimateIrmaa(400000, 'separate').partBPremium, 689.9);
+check('single tier 1 total', estimateIrmaa(120000, 'single').partBPremium, 293.1);
+check('single tier 2 total', estimateIrmaa(150000, 'single').partBPremium, 418.8);
+check('single tier 3 total', estimateIrmaa(190000, 'single').partBPremium, 544.4);
+check('single tier 4 total', estimateIrmaa(300000, 'single').partBPremium, 670);
+check('single top total', estimateIrmaa(600000, 'single').partBPremium, 711.8);
+check('joint tier 1 total', estimateIrmaa(250000, 'joint').partBPremium, 293.1);
+check('joint top total', estimateIrmaa(800000, 'joint').partBPremium, 711.8);
+check('separate cliff total', estimateIrmaa(200000, 'separate').partBPremium, 670);
+check('separate top total', estimateIrmaa(400000, 'separate').partBPremium, 711.8);
 check('standard tier pays exactly the standard premium', estimateIrmaa(50000, 'single').partBPremium, PART_B_STANDARD_PREMIUM);
 
 section('IRMAA — combined figures and distance to the next bracket');
 const t1 = estimateIrmaa(120000, 'single');
-check('monthly surcharge', t1.monthlySurcharge, 95.7);
-check('yearly surcharge', t1.yearlySurcharge, 1148.4);
-check('monthly total', t1.monthlyTotal, 298.6);
-check('yearly total', t1.yearlyTotal, 3583.2);
+check('monthly surcharge', t1.monthlySurcharge, 99.1);
+check('yearly surcharge', t1.yearlySurcharge, 1189.2);
+check('monthly total', t1.monthlyTotal, 308.5);
+check('yearly total', t1.yearlyTotal, 3702);
 
 const near = estimateIrmaa(105800, 'single');
-check('next bracket starts one dollar over the threshold', near.nextTierAt, 109001);
-check('distance to the next bracket', near.amountUnderNextTier, 3201);
-check('what the next bracket would cost', near.nextTierMonthlySurcharge, 95.7);
+check('next bracket starts one dollar over the threshold', near.nextTierAt, 112001);
+check('distance to the next bracket', near.amountUnderNextTier, 6201);
+check('what the next bracket would cost', near.nextTierMonthlySurcharge, 99.1);
 check('standard tier is flagged', near.isStandard, true);
 check('standard tier is not the top', near.isTopTier, false);
 
@@ -402,8 +404,8 @@ check('NaN means nothing typed → standard', estimateIrmaa(NaN, 'single').tierI
 // high income with the cheapest bracket on the table.
 check('REGRESSION Infinity clamps to the top tier', estimateIrmaa(Infinity, 'single').tierIndex, 5);
 check('-Infinity is standard', estimateIrmaa(-Infinity, 'single').tierIndex, 0);
-check('cents floor downward, never up a bracket', estimateIrmaa(109000.99, 'single').tierIndex, 0);
-check('cents just over the line still count', estimateIrmaa(109001.01, 'single').tierIndex, 1);
+check('cents floor downward, never up a bracket', estimateIrmaa(112000.99, 'single').tierIndex, 0);
+check('cents just over the line still count', estimateIrmaa(112001.01, 'single').tierIndex, 1);
 check('MAX_SAFE_INTEGER lands in the top tier', estimateIrmaa(Number.MAX_SAFE_INTEGER, 'joint').tierIndex, 5);
 for (const status of ['single', 'joint', 'separate']) {
   check(`${status}: no input yields NaN dollars`, Number.isNaN(estimateIrmaa(NaN, status).monthlyTotal), false);
@@ -412,11 +414,11 @@ for (const status of ['single', 'joint', 'separate']) {
 
 section('IRMAA — range labels stay literal');
 // These must NOT be rounded to the published figure. A row reading
-// "$205,001 – $499,999" is the point: $500,000 is not in it.
-check('standard row', formatMagiRange(IRMAA_TIERS.single[0]), '$109,000 or less');
-check('exclusive ceiling shown literally', formatMagiRange(IRMAA_TIERS.single[4]), '$205,001 – $499,999');
+// "$212,001 – $499,999" is the point: $500,000 is not in it.
+check('standard row', formatMagiRange(IRMAA_TIERS.single[0]), '$112,000 or less');
+check('exclusive ceiling shown literally', formatMagiRange(IRMAA_TIERS.single[4]), '$212,001 – $499,999');
 check('open-ended top row', formatMagiRange(IRMAA_TIERS.single[5]), '$500,000 and above');
-check('separate cliff row', formatMagiRange(IRMAA_TIERS_SEPARATE[1]), '$109,001 – $390,999');
+check('separate cliff row', formatMagiRange(IRMAA_TIERS_SEPARATE[1]), '$112,001 – $387,999');
 
 // ═════════════════════════════════════════════════════════════════════════
 

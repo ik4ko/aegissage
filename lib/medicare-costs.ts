@@ -39,20 +39,21 @@
  */
 
 /** Plan year these figures apply to. Shown to the reader, never inferred. */
-export const COSTS_YEAR = 2026;
+export const COSTS_YEAR = 2027;
 
 /** Provenance, rendered under the result so the reader can check it. */
 export const COSTS_SOURCE_NOTE =
-  'CMS, November 2025 release, effective 2026';
+  'CMS, November 17 2026 release, effective 2027';
 
 /** Standard monthly Part B premium. */
-export const PART_B_STANDARD_PREMIUM = 202.9;
+export const PART_B_STANDARD_PREMIUM = 209.4;
 
 /** Part B penalty: 10% of the standard premium per full 12-month period. */
 export const PART_B_PENALTY_RATE_PER_YEAR = 0.1;
 
 /** National base beneficiary premium — the basis for the Part D penalty. */
-export const PART_D_BASE_PREMIUM = 38.99;
+/* CMS CY2027 Part D bid release, July 28 2026. */
+export const PART_D_BASE_PREMIUM = 41.33;
 
 /** Part D penalty: 1% of the base premium per full uncovered month. */
 export const PART_D_PENALTY_RATE_PER_MONTH = 0.01;
@@ -269,7 +270,7 @@ function partDGapEnd(input: PenaltyInput, today: CalendarDate): CalendarDate {
 }
 
 /** CMS rounds penalty amounts to the nearest ten cents. */
-function roundToDime(amount: number): number {
+export function roundToDime(amount: number): number {
   return Math.round(amount * 10) / 10;
 }
 

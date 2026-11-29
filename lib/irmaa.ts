@@ -5,7 +5,7 @@
  *
  * The surcharge Social Security adds to Part B and Part D premiums when
  * reported income is above a threshold. It is not a tax on this year's
- * income: the 2026 premium is set by the 2024 tax return, which is the fact
+ * income: the 2027 premium is set by the 2025 tax return, which is the fact
  * most people are surprised by and the one this tool exists to surface.
  *
  * ── UPDATE THIS FILE EVERY NOVEMBER ───────────────────────────────────────
@@ -49,24 +49,24 @@
  * middle rows read "more than $X but less than or EQUAL TO $Y", while the
  * jump into the top bracket reads "GREATER THAN OR EQUAL TO $Z". So:
  *
- *   • a single filer at exactly $137,000 is in the SECOND tier, but
+ *   • a single filer at exactly $141,000 is in the SECOND tier, but
  *   • a single filer at exactly $500,000 is in the TOP tier, not the fourth.
  *
  * That asymmetry is easy to miss and lands on exactly the round numbers a
  * person is most likely to type into a calculator. It is encoded literally
- * below — note the 499,999 / 749,999 / 390,999 ceilings, which are not
+ * below — note the 499,999 / 749,999 / 387,999 ceilings, which are not
  * typos and must not be "tidied" back to the round published figure.
  *
  * ── Married Filing Separately is not a scaled-down joint table ────────────
  * MFS collapses to three tiers and skips the intermediate steps entirely.
- * One dollar over $109,000 does not move an MFS filer into the first
+ * One dollar over the first threshold ($112,000 in 2027) does not move an MFS filer into the first
  * surcharge tier — it moves them straight into the fourth, a jump of
- * $446.30 on Part B and $83.30 on Part D in a single step. That cliff is
+ * $460.60 on Part B and $88.30 on Part D in a single step (2027). That cliff is
  * the single harshest edge anywhere in the IRMAA rules.
  *
- * The second MFS threshold is $391,000. Secondary aggregators commonly
- * publish figures near but not equal to this; the value here was read
- * directly from SSA POMS HI 01101.020, which is the controlling source.
+ * The second MFS threshold is $388,000 for 2027 ($391,000 in 2026).
+ * SSA POMS HI 01101.020 is the controlling source; recheck it when SSA
+ * restates the table.
  *
  * ── What these numbers are NOT ────────────────────────────────────────────
  * The Part B figures below are SURCHARGES, not premiums. The premium a
@@ -82,7 +82,7 @@
 import { PART_B_STANDARD_PREMIUM } from '@/lib/medicare-costs';
 
 /** Plan year these brackets apply to. Shown to the reader, never inferred. */
-export const IRMAA_YEAR = 2026;
+export const IRMAA_YEAR = 2027;
 
 /**
  * The tax year whose return sets the premium above. Two years back, always.
@@ -93,7 +93,7 @@ export const IRMAA_MAGI_YEAR = IRMAA_YEAR - 2;
 
 /** Provenance, rendered under the result so the reader can check it. */
 export const IRMAA_SOURCE_NOTE =
-  'CMS, November 2025 release, effective 2026 (2024 MAGI)';
+  'CMS, November 17 2026 release, effective 2027 (2025 MAGI)';
 
 export type FilingStatus = 'single' | 'joint' | 'separate';
 
@@ -109,42 +109,41 @@ export type IrmaaTier = {
 };
 
 // Single / Head of Household / Qualifying Surviving Spouse
+// 2027 Part B totals (CMS, Nov 17 2026): $209.40, $293.10, $418.80, $544.40,
+// $670.00, $711.80. Surcharges below are those totals less $209.40.
 export const IRMAA_TIERS_SINGLE: IrmaaTier[] = [
-  { minMagi: 0,       maxMagi: 109000,  partBSurcharge: 0,      partDSurcharge: 0 },
-  { minMagi: 109001,  maxMagi: 137000,  partBSurcharge: 81.20,  partDSurcharge: 14.50 },
-  { minMagi: 137001,  maxMagi: 171000,  partBSurcharge: 202.90, partDSurcharge: 37.50 },
-  { minMagi: 171001,  maxMagi: 205000,  partBSurcharge: 324.60, partDSurcharge: 60.40 },
-  // Published as "more than $205,000 but LESS THAN $500,000" — so $500,000
+  { minMagi: 0,       maxMagi: 112000,  partBSurcharge: 0,      partDSurcharge: 0 },
+  { minMagi: 112001,  maxMagi: 141000,  partBSurcharge: 83.70,  partDSurcharge: 15.40 },
+  { minMagi: 141001,  maxMagi: 177000,  partBSurcharge: 209.40, partDSurcharge: 39.70 },
+  { minMagi: 177001,  maxMagi: 212000,  partBSurcharge: 335.00, partDSurcharge: 64.00 },
+  // Published as "more than $212,000 but LESS THAN $500,000" — so $500,000
   // itself belongs to the top bracket, not here. See the boundary note above.
-  { minMagi: 205001,  maxMagi: 499999,  partBSurcharge: 446.30, partDSurcharge: 83.30 },
-  { minMagi: 500000,  maxMagi: null,    partBSurcharge: 487.00, partDSurcharge: 91.00 },
+  { minMagi: 212001,  maxMagi: 499999,  partBSurcharge: 460.60, partDSurcharge: 88.30 },
+  { minMagi: 500000,  maxMagi: null,    partBSurcharge: 502.40, partDSurcharge: 96.40 },
 ];
 
 // Married Filing Jointly — thresholds double the single figures for tiers 1-4;
 // the top bracket is fixed by statute at $750,000, not doubled from $500,000.
 export const IRMAA_TIERS_JOINT: IrmaaTier[] = [
-  { minMagi: 0,       maxMagi: 218000,  partBSurcharge: 0,      partDSurcharge: 0 },
-  { minMagi: 218001,  maxMagi: 274000,  partBSurcharge: 81.20,  partDSurcharge: 14.50 },
-  { minMagi: 274001,  maxMagi: 342000,  partBSurcharge: 202.90, partDSurcharge: 37.50 },
-  { minMagi: 342001,  maxMagi: 410000,  partBSurcharge: 324.60, partDSurcharge: 60.40 },
+  { minMagi: 0,       maxMagi: 224000,  partBSurcharge: 0,      partDSurcharge: 0 },
+  { minMagi: 224001,  maxMagi: 282000,  partBSurcharge: 83.70,  partDSurcharge: 15.40 },
+  { minMagi: 282001,  maxMagi: 354000,  partBSurcharge: 209.40, partDSurcharge: 39.70 },
+  { minMagi: 354001,  maxMagi: 424000,  partBSurcharge: 335.00, partDSurcharge: 64.00 },
   // Same asymmetry as the single table: $750,000 exactly is the top bracket.
-  { minMagi: 410001,  maxMagi: 749999,  partBSurcharge: 446.30, partDSurcharge: 83.30 },
-  { minMagi: 750000,  maxMagi: null,    partBSurcharge: 487.00, partDSurcharge: 91.00 },
+  { minMagi: 424001,  maxMagi: 749999,  partBSurcharge: 460.60, partDSurcharge: 88.30 },
+  { minMagi: 750000,  maxMagi: null,    partBSurcharge: 502.40, partDSurcharge: 96.40 },
 ];
 
 /**
- * Married Filing Separately — three tiers, verified against SSA POMS
- * HI 01101.020 rather than a secondary source.
+ * Married Filing Separately — three tiers.
  *
- * Two things here were wrong in an earlier draft and are worth stating so
- * they are not reintroduced: the table does NOT stop at two tiers, and the
- * second threshold is $391,000 — not the ~$394,000 that circulates widely.
+ * 2027 (CMS, Nov 17 2026):
+ *   "More than $112,000 but less than $388,000"   → $670.00 Part B total
+ *   "Greater than or equal to $388,000"           → $711.80 Part B total
  *
- * POMS phrasing, verbatim:
- *   "More than $109,000 but less than $391,000"   → $649.20 Part B total
- *   "Greater than or equal to $391,000"           → $689.90 Part B total
- *
- * Those totals less the $202.90 standard premium give the surcharges below.
+ * Those totals less the $209.40 standard premium give the surcharges below.
+ * Recheck the second threshold against SSA POMS HI 01101.020 when SSA
+ * restates it; in 2026 aggregators misprinted this figure.
  *
  * This table applies to a couple who lived together at any point in the tax
  * year. A married-filing-separately couple who lived apart for the ENTIRE
@@ -153,9 +152,9 @@ export const IRMAA_TIERS_JOINT: IrmaaTier[] = [
  * because it is a narrow case and a wrong guess at it changes the answer.
  */
 export const IRMAA_TIERS_SEPARATE: IrmaaTier[] = [
-  { minMagi: 0,      maxMagi: 109000, partBSurcharge: 0,      partDSurcharge: 0 },
-  { minMagi: 109001, maxMagi: 390999, partBSurcharge: 446.30, partDSurcharge: 83.30 },
-  { minMagi: 391000, maxMagi: null,   partBSurcharge: 487.00, partDSurcharge: 91.00 },
+  { minMagi: 0,      maxMagi: 112000, partBSurcharge: 0,      partDSurcharge: 0 },
+  { minMagi: 112001, maxMagi: 387999, partBSurcharge: 460.60, partDSurcharge: 88.30 },
+  { minMagi: 388000, maxMagi: null,   partBSurcharge: 502.40, partDSurcharge: 96.40 },
 ];
 
 export const IRMAA_TIERS: Record<FilingStatus, IrmaaTier[]> = {
