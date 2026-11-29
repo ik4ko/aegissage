@@ -183,6 +183,38 @@ export const locationLandings: LocationLanding[] = [
       'Bergen County is where I live and where most of my in-person conversations happen. It is also a useful place to explain something people find genuinely surprising: for Medicare Advantage and Part D, your county — not your municipality — is the unit that decides which plans you are allowed to choose from.',
     sections: [
       {
+        heading: 'Is there an independent Medicare broker in Bergen County, NJ?',
+        paragraphs: [
+          `Yes. I am Erekle Niniashvili, a licensed insurance broker based in Edgewater, in Bergen County. I work with several insurance companies, and I compare Medicare Advantage, Medigap and Part D options with you in English, Georgian or Russian. Call or text ${PHONE}.`,
+          'I meet people in person across Bergen County, and anywhere within about an hour of Edgewater, or by phone. There is no fee to talk with me and no obligation to enroll.',
+        ],
+      },
+      {
+        heading: 'When can Bergen County residents enroll in or change Medicare?',
+        paragraphs: [
+          'Your first window is the seven months around your 65th birthday. After that, October 15 to December 7 each year is open to everyone with Medicare, and from January 1 to March 31 people already in a Medicare Advantage plan can make one change. Moving out of your plan’s service area, such as out of Bergen County, opens a Special Enrollment Period.',
+        ],
+        link: { href: '/medicare-enrollment-calendar', label: 'See every Medicare enrollment window' },
+      },
+      {
+        heading: 'Does Original Medicare cover dental, vision and hearing?',
+        paragraphs: [
+          'Mostly not. Original Medicare does not cover most routine dental care, eye exams for glasses, or hearing aids. Some Medicare Advantage plans include extra coverage for these, and it differs from plan to plan, so compare what each plan actually covers in writing before you choose.',
+        ],
+      },
+      {
+        heading: 'What can an independent broker do that one insurance company cannot?',
+        paragraphs: [
+          'An insurance company can only show its own plans. An independent broker works with several companies and can lay their plans side by side for your doctors and prescriptions. No broker shows every plan in the county, which is why the full list is always at Medicare.gov or 1-800-MEDICARE.',
+        ],
+      },
+      {
+        heading: 'Where can Bergen County residents get no-cost Medicare help?',
+        paragraphs: [
+          'The Bergen County Division of Senior Services is the county office on aging, at 201-336-7400. Social Security handles Part A and Part B sign-ups, NJSave is the state application for help with premiums and drug costs, and 1-800-MEDICARE answers questions every day.',
+        ],
+      },
+      {
         heading: 'Why the county line matters more than the town line',
         paragraphs: [
           'Medicare Advantage and Part D plans are approved by CMS to operate in specific service areas, and those service areas are drawn from counties. Bergen County has a lot of municipalities, and moving between them — Fort Lee to Mahwah, Teaneck to Ramsey — does not change the county you live in. So in the vast majority of local moves, your available plan set does not change either.',
@@ -397,6 +429,12 @@ export const locationLandings: LocationLanding[] = [
         ],
       },
       {
+        heading: 'I am retiring from a job across the bridge. When do I sign up for Part B?',
+        paragraphs: [
+          'If you kept Part B off because you had coverage from a current job, you get eight months to sign up after that job or its coverage ends, whichever comes first. COBRA and retiree coverage do not extend that window, so plan the date before your last day.',
+        ],
+      },
+      {
         heading: 'Does living next to the bridge change my Medicare plan options?',
         paragraphs: [
           'No. Fort Lee is in Bergen County, New Jersey, so your Medicare Advantage and Part D choices are the plans approved for Bergen County. How close Manhattan feels does not change that. What it can change is whether your Manhattan doctors are in a plan’s network.',
@@ -480,7 +518,13 @@ export const locationLandings: LocationLanding[] = [
       {
         heading: 'Where can I get no-cost Medicare help in Edgewater?',
         paragraphs: [
-          'The Bergen County Division of Senior Services is the county office on aging for Edgewater. Social Security signs people up for Part A and Part B, and 1-800-MEDICARE answers questions every day. None of them sells insurance. Their details are listed below.',
+          'The Bergen County Division of Senior Services is the county office on aging for Edgewater. Social Security signs people up for Part A and Part B, NJSave is New Jersey’s single application for help with premiums and prescription costs, and 1-800-MEDICARE answers questions every day. None of them sells insurance.',
+        ],
+      },
+      {
+        heading: 'When can I sign up for Medicare or switch plans in Edgewater?',
+        paragraphs: [
+          'At 65 you have a seven-month window: the three months before your birthday month, that month, and the three after. Once you have Medicare, October 15 to December 7 each year is when anyone can switch Medicare Advantage or drug plans. A move out of your plan’s area opens a separate window.',
         ],
       },
       {
@@ -533,7 +577,7 @@ export const locationLandings: LocationLanding[] = [
   {
     slug: 'cliffside-park',
     metaDescription:
-      'Medicare help in Cliffside Park, NJ, one of the most densely populated towns in the state, with a large 65-and-over population. Plain-English guidance.',
+      'Medicare help in Cliffside Park, NJ: signing up for Part A and B, help paying costs, and a licensed broker from Edgewater, just down the hill.',
     name: 'Cliffside Park',
     shortName: 'Cliffside Park',
     region: 'Cliffside Park, NJ',
@@ -541,9 +585,9 @@ export const locationLandings: LocationLanding[] = [
     parentSlug: 'bergen-county',
     inState: 'New Jersey',
     headline:
-      'Cliffside Park packs more people into one square mile than almost anywhere else in New Jersey.',
+      'Medicare help in Cliffside Park, NJ, from a broker just down the hill.',
     intro:
-      'Cliffside Park is about one square mile and among the most densely populated municipalities in the state — and roughly one in five residents is 65 or older. In a town this size, Medicare questions tend to travel fast between neighbors, which is exactly why I would rather you get a straight answer than a secondhand one.',
+      'Cliffside Park is a small, close-knit borough on top of the Palisades in Bergen County. In a town where neighbors live this close together, Medicare advice travels fast from door to door, which is exactly why I would rather you get a straight answer than a secondhand one.',
     sections: [
       {
         heading: 'Is there a Medicare broker near Cliffside Park who comes to you?',
@@ -552,9 +596,21 @@ export const locationLandings: LocationLanding[] = [
         ],
       },
       {
-        heading: 'Does living in such a dense town change my plan choices?',
+        heading: 'How do I sign up for Medicare Part A and Part B from Cliffside Park?',
         paragraphs: [
-          'No. Cliffside Park is about one square mile with over 25,000 residents, and about one in five is 65 or older. But plan choices are set by county, so you choose from the same Bergen County list as every other town nearby.',
+          'Through Social Security, online at ssa.gov or at the office that serves your ZIP code. If you already get Social Security benefits before 65, you are usually signed up for Part A and Part B automatically. Your first chance to join is a seven-month window around your 65th birthday.',
+        ],
+      },
+      {
+        heading: 'Can I get help paying Medicare costs in Cliffside Park?',
+        paragraphs: [
+          'Possibly. New Jersey has one application, NJSave, for its programs that help with Medicare premiums and prescription costs, and Social Security runs the federal Extra Help program for drug costs. Each has income and resource limits, so the answer depends on your household.',
+        ],
+      },
+      {
+        heading: 'Does living in such a small town change my plan choices?',
+        paragraphs: [
+          'No. Plan choices are set by county, not by town size, so Cliffside Park residents choose from the same Bergen County list as Edgewater, Fort Lee and every other Bergen town.',
         ],
       },
       {

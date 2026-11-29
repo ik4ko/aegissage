@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { BadgeCheck, MapPin } from 'lucide-react';
-import { advisor } from '@/lib/site';
+import { BadgeCheck, IdCard, MapPin, Star } from 'lucide-react';
+import { advisor, profiles } from '@/lib/site';
 import { licensedStates } from '@/lib/states';
 import { cn } from '@/lib/utils';
 
@@ -49,6 +49,32 @@ export function TrustBar({ className }: { className?: string }) {
             </Link>
           </span>
         </li>
+        {/*
+          License identifiers in sight of the CTA, not only in the footer and
+          schema. Values come from lib/site.ts; never retype them.
+        */}
+        <li className="flex items-center gap-2">
+          <IdCard className="h-5 w-5 text-sage" aria-hidden="true" />
+          NPN {advisor.npn}
+          {advisor.njLicense ? ` · NJ license ${advisor.njLicense}` : null}
+        </li>
+        {/*
+          A link to the reviews, never the rating itself: the star number is
+          not shown on the site and never goes in schema (Erekle, Nov 26 2026).
+        */}
+        {profiles.googleMaps ? (
+          <li className="flex items-center gap-2">
+            <Star className="h-5 w-5 text-sage" aria-hidden="true" />
+            <a
+              href={profiles.googleMaps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-touch items-center font-semibold text-navy underline decoration-ember decoration-2 underline-offset-4 hover:text-navy-deep"
+            >
+              Read reviews on Google
+            </a>
+          </li>
+        ) : null}
       </ul>
     </div>
   );
