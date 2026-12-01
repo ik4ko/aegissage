@@ -113,8 +113,10 @@ type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
 /**
  * One Google Analytics 4 event. Same PII guard as emit(); ids and enums only.
  *
- * Only the two conversion events below go to GA4. Everything else stays in
- * Vercel Analytics, so a GA4 report of these names means real outcomes.
+ * Only the two conversion events below, plus phone_click, go to GA4.
+ * Everything else stays in Vercel Analytics. generate_lead and
+ * booking_request mean stored submissions; phone_click means a tap on the
+ * phone link only (see trackPhoneClick).
  */
 function emitGa4(event: string, props: Record<string, Primitive>) {
   if (findPiiViolation(props)) return;
@@ -490,4 +492,16 @@ export function trackSessionStart(attribution: Record<string, string>) {
     // chatgpt | claude | perplexity | gemini | copilot | none
     ai_source: attribution.aiSource ?? 'none',
   });
+}
+
+/**
+ * A visitor tapped a link to the advisor's own public number (advisor.phone).
+ *
+ * GA4 `phone_click`. Sends the page path and nothing else: no number, no
+ * form data, no health information. It is a TAP, which shows intent only.
+ * It does not mean a call connected, was answered, or produced a lead, and
+ * reports must not count it as a call or a lead.
+ */
+export function trackPhoneClick() {
+  emitGa4('phone_click', { page_path: pagePath() });
 }
