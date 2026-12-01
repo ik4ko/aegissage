@@ -8,6 +8,7 @@ import { StickyCta } from '@/components/marketing/sticky-cta';
 import { DisclaimerFooter } from '@/components/marketing/disclaimer-footer';
 import { JsonLd } from '@/components/seo/json-ld';
 import { AttributionCapture } from '@/components/analytics/attribution-capture';
+import { PhoneClickTracker } from '@/components/analytics/phone-click-tracker';
 import { advisor, site } from '@/lib/site';
 import { siteJsonLd } from '@/lib/seo';
 import './globals.css';
@@ -168,6 +169,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Renders nothing and runs in an effect — never on the critical path.
         */}
         <AttributionCapture />
+
+        {/* GA4 phone_click on taps of advisor.phone only. Renders nothing. */}
+        <PhoneClickTracker />
       </body>
     </html>
   );
