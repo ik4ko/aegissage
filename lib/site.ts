@@ -294,6 +294,13 @@ export const profiles = {
   /* u/AegisSage: posts in r/medicare as a disclosed licensed agent. */
   reddit: 'https://www.reddit.com/user/AegisSage/',
   x: 'https://x.com/AegisSage',
+  /*
+    The Aegis Sage Medicare business Page (not Erekle's personal profile,
+    which stays in personProfiles). Read from "Your Pages" in his logged-in
+    Facebook on Dec 7 2026; the Page has no vanity username, so this is the
+    id form Facebook itself uses.
+  */
+  facebookPage: 'https://www.facebook.com/profile.php?id=61588436026497',
   nextdoor: 'https://nextdoor.com/pages/aegis-sage-medicare-edgewater-nj',
   bingPlaces: '',
   yelp: '',
