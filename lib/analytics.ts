@@ -113,9 +113,9 @@ type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
 /**
  * One Google Analytics 4 event. Same PII guard as emit(); ids and enums only.
  *
- * Only the two conversion events below, plus phone_click, go to GA4.
+ * Only the two conversion events below, plus phone_click and text_click, go to GA4.
  * Everything else stays in Vercel Analytics. generate_lead and
- * booking_request mean stored submissions; phone_click means a tap on the
+ * booking_request mean stored submissions; phone_click / text_click mean a tap on the
  * phone link only (see trackPhoneClick).
  */
 function emitGa4(event: string, props: Record<string, Primitive>) {
@@ -504,4 +504,15 @@ export function trackSessionStart(attribution: Record<string, string>) {
  */
 export function trackPhoneClick() {
   emitGa4('phone_click', { page_path: pagePath() });
+}
+
+/**
+ * A visitor tapped a text-message (sms:) link to the advisor's own number.
+ *
+ * GA4 `text_click`, the twin of `phone_click`: the page path and nothing
+ * else. A tap opens the person's messaging app; it does not mean a message
+ * was sent, and reports must not count it as a text, a call or a lead.
+ */
+export function trackTextClick() {
+  emitGa4('text_click', { page_path: pagePath() });
 }
