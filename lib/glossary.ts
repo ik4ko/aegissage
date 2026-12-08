@@ -87,6 +87,21 @@ export const glossary = {
     definition:
       'A federal program, also called the Low-Income Subsidy, that helps pay Part D premiums, deductibles and copays for people with limited income and resources.',
   },
+  'ma-oep': {
+    term: 'Medicare Advantage Open Enrollment Period',
+    definition:
+      'Runs January 1 to March 31 each year, only for people already in a Medicare Advantage plan. You can make one change: switch to another Medicare Advantage plan, or go back to Original Medicare and join a separate drug plan.',
+  },
+  anoc: {
+    term: 'Annual Notice of Change',
+    definition:
+      'A notice your Medicare plan sends each fall listing the changes in coverage and costs that start in January. Read it to decide whether the plan still fits you next year.',
+  },
+  network: {
+    term: 'Network',
+    definition:
+      'The doctors, hospitals and other providers that have agreed to work with a plan. Some plans cover care only inside the network, except in an emergency; others also cover care outside it, usually at a higher cost to you.',
+  },
 } as const;
 
 export type GlossaryKey = keyof typeof glossary;
