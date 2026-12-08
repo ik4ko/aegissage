@@ -219,4 +219,29 @@ ok('all 25 answer pages name three related answers that exist', () => {
   }
 });
 
+ok('every <G k="..."> on the site names a known popup term', () => {
+  // An unknown key does not crash: GlossaryTerm prints the raw key instead
+  // ("the ma-oep runs January 1"). Catch it here instead of on the live page.
+  const roots = ['content', 'app', 'components'];
+  const unknown = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(file);
+      else if (/\.(mdx|tsx|ts)$/.test(entry.name)) {
+        for (const match of fs.readFileSync(file, 'utf8').matchAll(/<G k="([^"]+)"/g)) {
+          if (!(match[1] in popups)) unknown.push(`${file}: ${match[1]}`);
+        }
+      }
+    }
+  };
+  for (const root of roots) walk(root);
+  assert.deepEqual(unknown, []);
+});
+
+ok('every popup term also has a full glossary entry with the same slug', () => {
+  const slugs = new Set(glossaryTerms.map((term) => term.slug));
+  for (const key of Object.keys(popups)) assert.ok(slugs.has(key), key);
+});
+
 console.log(`\nAll ${passed} reference hub checks passed.`);
