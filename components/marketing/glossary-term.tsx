@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { glossary, isGlossaryKey } from '@/lib/glossary';
 import { trackGlossaryOpen } from '@/lib/analytics';
@@ -10,6 +11,20 @@ import { cn } from '@/lib/utils';
  * Inline jargon explainer. Click/tap driven rather than hover, because the
  * site rule is that nothing may depend on hover — this has to work identically
  * for a thumb, a mouse and a keyboard.
+ *
+ * The trigger is a link to the term's full glossary entry, not a <button>.
+ * Reader modes (Safari Reader, Firefox Reader) and many text extractors used
+ * by search and AI tools drop <button> elements, which left sentences like
+ * "Your  is the one window" with the term missing. Link text survives all of
+ * them. With JavaScript the click opens the popup instead of navigating;
+ * without it, the link goes to the glossary entry. There is no visually
+ * hidden "what this means" text any more: reader modes ignore CSS and would
+ * print it mid-sentence. Radix marks the trigger with aria-haspopup="dialog"
+ * and aria-expanded, which tells a screen reader a definition opens.
+ *
+ * The open state is controlled here because the click handler has to call
+ * preventDefault (to stop the navigation), and Radix skips its own toggle
+ * when the event is already default-prevented.
  *
  * Usage in MDX:  <G k="irmaa" />  or  <G k="part-b">Part B premium</G>
  */
@@ -35,19 +50,45 @@ export function GlossaryTerm({
   const label = children ?? entry.term;
 
   return (
-    <Popover>
+    <GlossaryPopover k={k} term={entry.term} definition={entry.definition} className={className}>
+      {label}
+    </GlossaryPopover>
+  );
+}
+
+function GlossaryPopover({
+  k,
+  term,
+  definition,
+  className,
+  children,
+}: {
+  k: string;
+  term: string;
+  definition: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const entry = { term, definition };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          onClick={() => trackGlossaryOpen(k)}
+        <a
+          href={`/medicare-glossary#${k}`}
+          onClick={(event) => {
+            event.preventDefault();
+            if (!open) trackGlossaryOpen(k);
+            setOpen(!open);
+          }}
           className={cn(
             'inline items-baseline rounded px-0.5 text-left font-semibold text-navy underline decoration-ember decoration-dotted decoration-2 underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy',
             className,
           )}
         >
-          {label}
-          <span className="sr-only"> — what this means</span>
-        </button>
+          {children}
+        </a>
       </PopoverTrigger>
       {/* Radix renders the content as role="dialog", which needs its own
           accessible name — the trigger's name does not carry over. */}

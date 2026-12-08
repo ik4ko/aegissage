@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { collectContentFailures } from './content-guard';
+import { collectContentExpiryWarnings, collectContentFailures } from './content-guard';
 import { collectTpmoCountWarnings, collectTpmoFailures } from './tpmo-guard';
 
 /**
@@ -102,10 +102,18 @@ function runBuildGuards(): void {
  */
 function printBuildWarnings(): void {
   const warnings = collectTpmoCountWarnings();
-  if (warnings.length === 0) return;
-  console.warn(
-    ['', 'Build warning: TPMO disclaimer counts need attention.', ...warnings.map((w) => `  ! ${w}`), ''].join('\n'),
-  );
+  if (warnings.length > 0) {
+    console.warn(
+      ['', 'Build warning: TPMO disclaimer counts need attention.', ...warnings.map((w) => `  ! ${w}`), ''].join('\n'),
+    );
+  }
+
+  const expiring = collectContentExpiryWarnings();
+  if (expiring.length > 0) {
+    console.warn(
+      ['', 'Build warning: content expires soon.', ...expiring.map((w) => `  ! ${w}`), ''].join('\n'),
+    );
+  }
 }
 
 runBuildGuards();

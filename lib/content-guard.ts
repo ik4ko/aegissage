@@ -416,3 +416,42 @@ export function collectContentFailures(): GuardSection | null {
     lines,
   };
 }
+
+/** How far ahead an expiry date starts to be flagged as a build warning. */
+const EXPIRY_WARNING_DAYS = 30;
+
+/**
+ * Non-blocking: content whose `expires_on` falls within the next
+ * EXPIRY_WARNING_DAYS days. Once that date passes, the failure check above
+ * stops every build until the piece is re-reviewed or unpublished, so the
+ * warning gives a month to do the review instead of finding out from a
+ * failed deploy.
+ */
+export function collectContentExpiryWarnings(): string[] {
+  const today = todayUtcMs();
+  const horizon = today + EXPIRY_WARNING_DAYS * 24 * 60 * 60 * 1000;
+  const warnings: string[] = [];
+
+  for (const relPath of contentFiles()) {
+    let data: Record<string, unknown>;
+    try {
+      data = parseFrontmatter(fs.readFileSync(path.join(process.cwd(), relPath), 'utf8')).data as Record<
+        string,
+        unknown
+      >;
+    } catch {
+      continue; // collectContentFailures reports unparseable files.
+    }
+    const expiresOn = parseIsoDate(data.expires_on);
+    if (!expiresOn) continue;
+    const ms = expiresOn.getTime();
+    if (ms >= today && ms <= horizon) {
+      const days = Math.round((ms - today) / (24 * 60 * 60 * 1000));
+      warnings.push(
+        `${relPath}: expires_on ${asDateString(data.expires_on)} (in ${days} day${days === 1 ? '' : 's'}). ` +
+          'Re-review and extend it, or unpublish it, before then: builds fail after that date.',
+      );
+    }
+  }
+  return warnings;
+}
