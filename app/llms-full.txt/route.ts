@@ -4,6 +4,7 @@ import { ABOUT_FAQ } from '@/lib/about-faq';
 import { getArticles, type Collection } from '@/lib/content';
 import { GLOSSARY_REVIEWED, glossaryTerms } from '@/lib/medicare-glossary';
 import { QUESTIONS_REVIEWED, questionGroups } from '@/lib/medicare-questions';
+import { glossary, isGlossaryKey } from '@/lib/glossary';
 import { site } from '@/lib/site';
 
 /**
@@ -37,6 +38,10 @@ function mdxToText(body: string): string {
     .replace(/<AskMe[\s\S]*?<\/AskMe>/g, '')
     .replace(/<PageVideo[^>]*\/>/g, '')
     .replace(/^import .*$/gm, '')
+    // A self-closing glossary term carries its words in the key, not as text:
+    // put the term back before tags are stripped, or the sentence loses it
+    // ("Your  is the one window"). A G tag that wraps its own words keeps them below.
+    .replace(/<G\s+k="([^"]+)"\s*\/>/g, (_, key: string) => (isGlossaryKey(key) ? glossary[key].term : key))
     .replace(/<\/?[A-Z][A-Za-z]*(\s[^>]*)?\/?>/g, '')
     // Article headings sit under the article's own ### title.
     .replace(/^(#{1,4}) /gm, '##$1 ')
