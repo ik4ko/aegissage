@@ -124,7 +124,6 @@ const validContact = {
   zip: '07020',
   topic: 'I am turning 65 soon',
   preferredContact: 'phone',
-  message: ' Call after 3. ',
   partsAB: 'yes',
   foundVia: 'google',
   consent: true,
@@ -138,7 +137,6 @@ ok('valid submission parses to exactly the expected fields', () => {
     zip: '07020',
     topic: 'I am turning 65 soon',
     preferredContact: 'phone',
-    message: 'Call after 3.',
     source: 'contact-form',
     partsAB: 'yes',
     foundVia: 'google',
@@ -260,7 +258,6 @@ ok('never accepts a Medicare number, SSN, date of birth or health field', () => 
     'context',
     'email',
     'foundVia',
-    'message',
     'name',
     'partsAB',
     'phone',
@@ -282,15 +279,24 @@ ok('required fields and the exact messages a visitor sees', () => {
     [{ phone: '555-0100' }, { phone: 'Please enter a 10-digit phone number.' }],
     [{ zip: '0702' }, { zip: 'Please enter a 5-digit ZIP code.' }],
     [{ zip: '07020-1234' }, { zip: 'Please enter a 5-digit ZIP code.' }],
-    [{ message: 'x'.repeat(2001) }, { message: 'Please keep this under 2000 characters.' }],
   ];
   for (const [override, expected] of cases) {
     assert.deepEqual(errorsOf(contactSchema, { ...validContact, ...override }), expected, JSON.stringify(override).slice(0, 60));
   }
   // Boundaries that must still pass.
   parse(contactSchema, { ...validContact, name: 'x'.repeat(80) });
-  parse(contactSchema, { ...validContact, message: 'x'.repeat(2000) });
   parse(contactSchema, { ...validContact, zip: '' });
+});
+
+ok('no free-text box: a submitted message is dropped, never stored (PR-02, K-07)', () => {
+  /*
+    A page left open from before the change still posts `message`. It must
+    still submit, and the typed text must not survive validation, so the
+    route has nothing to store, email or send to the CRM.
+  */
+  const parsed = parse(contactSchema, { ...validContact, message: 'I take metformin, call after 3' });
+  assert.equal('message' in parsed, false);
+  assert.equal(JSON.stringify(parsed).includes('metformin'), false);
 });
 
 ok('needs an email or a phone, matching the chosen way to be reached', () => {
@@ -326,7 +332,6 @@ ok('optional fields left untouched submit cleanly (topic placeholder sends "")',
     zip: '',
     topic: '',
     preferredContact: 'phone',
-    message: '',
     foundVia: '',
     partsAB: 'not-sure',
     consent: true,
@@ -569,6 +574,20 @@ for (const [name, schema, values, consentMessage] of forms) {
     assert.equal(allowed.values.partsAB, 'not-sure');
   });
 }
+
+// ── No free-text box on any consumer lead form (PR-02, K-07) ───────────────
+console.log('\nconsumer lead forms have no free-text box');
+
+ok('no textarea on the contact, booking, capture or review forms', () => {
+  /*
+    The partner request form (for organizations, not people on Medicare) is
+    the one form allowed a free-text box; it has its own personal-info screen.
+  */
+  for (const file of ['contact-form.tsx', 'booking-form.tsx', 'deadline-capture.tsx', 'review-request-form.tsx']) {
+    const source = fs.readFileSync(new URL(`../components/forms/${file}`, import.meta.url), 'utf8');
+    assert.equal(/<Textarea\b|<textarea\b/.test(source), false, `${file} must not render a free-text box`);
+  }
+});
 
 // ── Outbound CRM contract ──────────────────────────────────────────────────
 console.log('\nleadPayloadSchema (website to CRM)');

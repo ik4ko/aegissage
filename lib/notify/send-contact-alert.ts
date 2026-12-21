@@ -82,10 +82,6 @@ function summarize(
     }
   }
 
-  if (payload.message) {
-    lines.push('', 'Message:', payload.message);
-  }
-
   return lines.join('\n');
 }
 

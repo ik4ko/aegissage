@@ -47,8 +47,6 @@ export type FormStrings = {
   foundVia: string;
   foundViaPlaceholder: string;
   foundViaOptions: Record<FoundVia, string>;
-  message: string;
-  messageHint: string;
   consent: string;
   /** English original of `consent`, shown under it on translated forms. */
   consentEnglish?: string;
@@ -126,9 +124,6 @@ const en: FormStrings = {
     referral: 'Someone referred me',
     other: 'Something else',
   },
-  message: 'Anything you want me to know',
-  messageHint:
-    'Optional. Doctors you want to keep, a letter you got, a deadline you are worried about.',
   consent: CONSENT_ENGLISH_FULL,
   optionalPermissions: 'Optional — you can leave these unchecked',
   consentSms: 'You may send me text messages, including automated ones.',
@@ -214,9 +209,6 @@ const ka: FormStrings = {
     referral: 'ვიღაცამ მირჩია',
     other: 'სხვა',
   },
-  message: 'რაც გსურთ, რომ ვიცოდე',
-  messageHint:
-    'არასავალდებულო. ექიმები, რომელთა შენარჩუნებაც გინდათ, მიღებული წერილი, ვადა, რომელიც გაწუხებთ.',
   consent:
     `დიახ, ერეკლე ნინიაშვილს (${BRAND}) შეუძლია დამიკავშირდეს Medicare-ის სადაზღვევო ` +
     'ვარიანტებთან დაკავშირებით ჩემ მიერ მითითებულ ტელეფონის ნომერზე ან ელფოსტის მისამართზე, ' +
@@ -264,7 +256,6 @@ const ka: FormStrings = {
     'Please enter a valid email address.': 'გთხოვთ, მიუთითოთ სწორი ელფოსტის მისამართი.',
     'Please enter a 10-digit phone number.': 'გთხოვთ, მიუთითოთ 10-ციფრიანი ტელეფონის ნომერი.',
     'Please enter a 5-digit ZIP code.': 'გთხოვთ, მიუთითოთ 5-ციფრიანი საფოსტო ინდექსი.',
-    'Please keep this under 2000 characters.': 'გთხოვთ, არ გადააჭარბოთ 2000 სიმბოლოს.',
     'Please check the box so I know it is okay to contact you.':
       'გთხოვთ, მონიშნოთ ველი, რათა ვიცოდე, რომ შემიძლია დაგიკავშირდეთ.',
     'Please give me either an email address or a phone number so I can reach you.':
@@ -324,9 +315,6 @@ const ru: FormStrings = {
     referral: 'Мне порекомендовали',
     other: 'Другое',
   },
-  message: 'Что мне стоит знать',
-  messageHint:
-    'Необязательно. Врачи, которых вы хотите сохранить, полученное письмо, срок, который вас беспокоит.',
   consent:
     `Да, Эрекле Ниниашвили (${BRAND}) может связаться со мной по вопросам страховых планов ` +
     'Medicare по указанному мной номеру телефона или адресу электронной почты, в том числе ' +
@@ -374,7 +362,6 @@ const ru: FormStrings = {
     'Please enter a valid email address.': 'Пожалуйста, укажите действительный адрес электронной почты.',
     'Please enter a 10-digit phone number.': 'Пожалуйста, укажите номер телефона из 10 цифр.',
     'Please enter a 5-digit ZIP code.': 'Пожалуйста, укажите почтовый индекс из 5 цифр.',
-    'Please keep this under 2000 characters.': 'Пожалуйста, не более 2000 символов.',
     'Please check the box so I know it is okay to contact you.':
       'Пожалуйста, отметьте поле, чтобы я знал, что могу с вами связаться.',
     'Please give me either an email address or a phone number so I can reach you.':
