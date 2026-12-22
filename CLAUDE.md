@@ -27,7 +27,7 @@ Audience: 65+ and their adult children. iPad/Safari, reading glasses.
   applications taken.
 - TPMO counts: organization and product counts come ONLY from a dated recount
   by Erekle in Sunfire (with "Appointed Only" switched on) or
-  Connect4Insurance (Bergen 2027: Connect4Insurance, Nov 26 2026), for the
+  Connect4Insurance (Bergen 2027: Sunfire, Dec 21 2026), for the
   plan year being sold. Medicare Advantage and Part D products only (MA/MAPD, SNP,
   PDP); Medigap is never in this number. They live in one config value,
   `tpmoCountsByArea` in lib/site.ts, keyed by area, each with a `countDate`.

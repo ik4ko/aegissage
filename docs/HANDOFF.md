@@ -29,7 +29,7 @@ branch before it, so after you merge one, GitHub retargets the next to `main`.
 ### What to check on each preview
 
 **#6**
-- Footer on `/`: "Currently we represent 5 organizations which offer 37 products in your area." and "counts verified November 26, 2026".
+- Footer on `/`: "Currently we represent 5 organizations which offer 36 products in your area." and "counts verified December 21, 2026".
 - Footer on `/medicare-new-york-city`, `/medicare-philadelphia`, `/plans/florida`: same numbers, ending "in Bergen County, NJ."
 - `/about`: NPN 21599052, three languages, "licensed insurance broker".
 - View source on `/about`, search `sameAs`: the agency list has Google, X, Nextdoor, MyMedicareBroker, YouTube, Instagram; the Person list has LinkedIn, Facebook, MyMedicareBroker.
@@ -73,7 +73,7 @@ branch before it, so after you merge one, GitHub retargets the next to `main`.
 
 | Item | Owner | Detail |
 |---|---|---|
-| Product count | Closed | 37 (25 MA-PD + 6 MA-only + 5 SNP + 1 PDP), confirmed by you Nov 26 from Connect4Insurance, ZIP 07020. Replaces 31 from Nov 16. |
+| Product count | Closed | 36, confirmed by you Dec 21 from Sunfire, ZIP 07020. Replaces 37 from Nov 26 and 31 from Nov 16. The split by plan type was not recorded. |
 | "in Bergen County, NJ" fallback | Pinnacle | Approved by you pending their answer (question 2 in section 4). |
 | Next.js security notice | Done, PR #15 | Upgraded to 16.4.6. Three clean builds in a row, no notice. |
 | zod security advisory | Done, PR #16 | zod 4.6.7. `npm audit --omit=dev` reports 0 vulnerabilities. Submit each of the three forms once on the #16 preview before merging. |
