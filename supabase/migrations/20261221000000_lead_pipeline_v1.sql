@@ -8,7 +8,8 @@
 -- Invariant IDs (C-xx) noted inline.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto;  -- Supabase installs it in schema `extensions`;
+                                          -- functions that call digest() list that schema in search_path
 create extension if not exists pg_cron;   -- scheduled jobs ($0)
 create extension if not exists pg_net;    -- outbound HTTP from cron ($0)
 
@@ -492,7 +493,8 @@ create table lp.audit_log (
   prev_hash  text,
   row_hash   text
 );
-create or replace function lp.audit_chain() returns trigger language plpgsql as $$
+create or replace function lp.audit_chain() returns trigger language plpgsql
+set search_path = lp, public, extensions as $$
 begin
   select row_hash into new.prev_hash from lp.audit_log order by id desc limit 1;
   new.row_hash := encode(digest(coalesce(new.prev_hash,'') || new.at::text || new.actor || new.action
@@ -510,7 +512,7 @@ create trigger on_enrollment after insert on lp.enrollments
 -- 16. can_contact(): every sender calls this immediately before acting
 -- ---------------------------------------------------------------------
 create or replace function lp.can_contact(p_lead uuid, p_channel text, p_purpose text, p_at timestamptz default now())
-returns jsonb language plpgsql stable security definer set search_path = lp, public as $$
+returns jsonb language plpgsql stable security definer set search_path = lp, public, extensions as $$
 declare
   l lp.leads; last_grant timestamptz; last_revoke timestamptz; supp timestamptz;
   local_t time; q jsonb; attempts int; maxa int;
@@ -571,7 +573,7 @@ create table lp.deletion_requests (
 -- inserts suppression rows (hash only, permanent), inserts consent revoke, writes audit_log.
 -- consent_records, calls, soa_records, enrollments are NOT deleted while retention_until > today.
 create or replace function lp.redact_lead(p_lead uuid, p_request uuid) returns jsonb
-language plpgsql security definer set search_path = lp, public as $$
+language plpgsql security definer set search_path = lp, public, extensions as $$
 declare l lp.leads; kept jsonb;
 begin
   select * into l from leads where id = p_lead for update;
@@ -609,7 +611,7 @@ create view lp.v_daily_funnel as
   from lp.events e where not e.is_test group by 1,2;
 -- Phone hash: pepper lives in Supabase Vault as secret 'phone_pepper' (same value as Vercel env PHONE_HASH_PEPPER)
 create or replace function lp.hash_phone(p_e164 text) returns text
-language sql stable security definer set search_path = lp, public, vault as $$
+language sql stable security definer set search_path = lp, public, vault, extensions as $$
   select encode(digest((select decrypted_secret from vault.decrypted_secrets where name='phone_pepper') || p_e164,'sha256'),'hex');
 $$;
 
