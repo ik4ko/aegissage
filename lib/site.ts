@@ -429,21 +429,22 @@ export const TPMO_FALLBACK_SCOPE = 'Bergen County, NJ';
 
 export const tpmoCountsByArea: Record<TpmoAreaKey, TpmoAreaCount | null> = {
   /*
-    Recounted by Erekle on 2026-11-26 in Connect4Insurance, plan year 2027,
-    ZIP 07020 (Bergen County). Organizations: Aetna, Clover, Humana,
-    UnitedHealthcare, Wellpoint.
+    Recounted by Erekle in Sunfire on 2026-12-21, plan year 2027, ZIP 07020
+    (Bergen County). Organizations: Aetna, Clover, Humana, UnitedHealthcare,
+    Wellpoint.
 
-    37 = 25 MA-PD + 6 MA-only + 5 SNP + 1 PDP. The 34 Medicare Supplement
-    products are NOT counted (Medigap is never in the TPMO number).
-    Supersedes the Nov 16 Sunfire count of 31, which left out the 6 MA-only
-    plans. Erekle confirmed 37 on Nov 26 2026.
+    36 is the total Erekle confirmed on Dec 21 2026. The split by plan type
+    was not recorded with it. Medicare Supplement products are NOT counted
+    (Medigap is never in the TPMO number).
+    Supersedes the Nov 26 count of 37 (25 MA-PD + 6 MA-only + 5 SNP + 1 PDP)
+    and the Nov 16 count of 31.
   */
   'bergen-nj': {
     organizationCount: 5,
-    productCount: 37,
-    countDate: '2026-11-26',
+    productCount: 36,
+    countDate: '2026-12-21',
     source:
-      'Connect4Insurance, plan year 2027, ZIP 07020 (Bergen County NJ): 25 MA-PD + 6 MA-only + 5 SNP + 1 PDP; 34 Medicare Supplements excluded',
+      'Sunfire, plan year 2027, ZIP 07020 (Bergen County NJ): 36 products, total confirmed by Erekle; Medicare Supplements excluded',
   },
   /*
     Recounted by Erekle in Sunfire on 2026-11-17, plan year 2027, "Appointed
