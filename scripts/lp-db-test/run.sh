@@ -41,8 +41,10 @@ done
 
 V1_SHA="$(cd "$ROOT" && node --experimental-strip-types --no-warnings scripts/test-lp-consent.mjs --print-sha)"
 set +e
-"${PSQL[@]}" -d lp_test -t -A -o /dev/null -v v1_sha="$V1_SHA" -f "$HERE/test.sql" >"$WORK/t.out" 2>&1
-STATUS=$?
+STATUS=0
+for t in test.sql test_intake.sql; do
+  "${PSQL[@]}" -d lp_test -t -A -o /dev/null -v v1_sha="$V1_SHA" -f "$HERE/$t" >>"$WORK/t.out" 2>&1 || { STATUS=$?; break; }
+done
 set -e
 sed -E 's/^psql:[^ ]+ (NOTICE|WARNING|ERROR): +/\1: /' "$WORK/t.out" | grep -v '^WARNING: .*mirror' || true
 exit "$STATUS"

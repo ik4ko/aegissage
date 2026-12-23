@@ -27,3 +27,22 @@ Decisions recorded Dec 20 2026:
 3. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://www.aegissage.com/admin/auth/callback` (and your Vercel preview domain's `/admin/auth/callback` if you want to try it on a preview).
 4. Supabase → Vault: add secret `phone_pepper` (a long random value; the same value goes in Vercel as `PHONE_HASH_PEPPER` for PR-04). Then `select lp.backfill_legacy();` and keep the counts it returns.
 5. Open `/admin/consent` on your phone, read the wording, tick the box, Approve. PR-04 (new intake) can only record permission after this.
+
+## PR-04: `/api/intake`
+
+- Migration `20261223000000_lp_intake.sql` (not applied anywhere; G6).
+  - `lp.leads` gets `intake_key` (UNIQUE; the form's Idempotency-Key) and `intake_path` (`web` / `spool_replay` / `legacy_backfill`).
+  - `lp.intake_lead(p jsonb)`: one transaction per submission. Same key again = same lead, nothing new written (double tap, retry, spool replay). Hashes the phone with the Vault pepper (refuses without it), ZIP → state, geo scope (paid traffic: NJ/NY; organic: NJ/NY/PA, from `app_config.geo_scope`), dedupe (same phone + ZIP within 30 days), fraud score (app flags + velocity: 4th real submission from one /24 or /48 in 10 min; points in `app_config.fraud_weights`), then the lead, the consent grant (refused unless the text is approved and the hash matches), the attribution touch, `lead_submitted`, and `lead_qualified` when Part A+B = yes, in scope, not a duplicate and fraud < 50 (rule `lq-v1`).
+  - Test leads only on fictional `NXX-555-01xx` numbers, and every such number is a test.
+  - `lp.log_agent_alert()`: records the interim agent alert email as an internal touch with its `can_contact()` result.
+  - The service role reaches `lp` only through these functions (no table grants).
+- Route `app/api/intake/route.ts`: honeypot → plain 200, nothing stored; strict zod (any extra field → 400, C-06); Idempotency-Key header must equal the body key; consent version + hash must be current (else 409 "please refresh"); then `lp.intake_lead`. The agent alert email (same format as `/api/contact`) goes out after the response until the PR-06 router replaces it.
+- Fallback: database unreachable, pepper missing, or consent text not approved yet → the submission is encrypted to `LP_SPOOL_AGE_RECIPIENT` and written to private Vercel Blob `intake-spool/<date>/<key>.age`, and Erekle still gets the alert email. Replay from your Mac: `node --experimental-strip-types --no-warnings scripts/lp-spool-replay.mjs [--dry-run]` (idempotent; deletes a blob only after the database confirms the lead; prints counts only).
+- Grade: the protected `scoreLead()` is unchanged; `gradeLead()` maps the new answers onto it (plan ending → A, turning 65 → B, review → B in AEP, costs/other → C).
+- Not linked from any public form yet. The forms move to `/api/intake` in a later PR, after consent text v1 is approved.
+- Tests: `npm run test:lp-intake` (17 checks, in `npm test`); `npm run test:lp-db` now also runs `test_intake.sql` (31 checks: synthetic steps 1, 2, 5, 12, idempotency, replay, dedupe, geo, fraud, refusals leave no rows).
+
+### One-time setup for PR-04 (Erekle, when it goes to production)
+1. On your Mac: `node scripts/lp-spool-keygen.mjs > ~/aegis-spool.key`. Keep that file (and a copy in your password manager). It prints `LP_SPOOL_AGE_RECIPIENT=age1...`.
+2. Vercel → Project → Environment Variables: add `LP_SPOOL_AGE_RECIPIENT` (the age1... line).
+3. Vercel → Storage → Blob: link a store to the project (free tier; this sets `BLOB_READ_WRITE_TOKEN`). Without it the spool is off and a database outage falls back to the alert email only.
