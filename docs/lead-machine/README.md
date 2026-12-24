@@ -46,3 +46,17 @@ Decisions recorded Dec 20 2026:
 1. On your Mac: `node scripts/lp-spool-keygen.mjs > ~/aegis-spool.key`. Keep that file (and a copy in your password manager). It prints `LP_SPOOL_AGE_RECIPIENT=age1...`.
 2. Vercel → Project → Environment Variables: add `LP_SPOOL_AGE_RECIPIENT` (the age1... line).
 3. Vercel → Storage → Blob: link a store to the project (free tier; this sets `BLOB_READ_WRITE_TOKEN`). Without it the spool is off and a database outage falls back to the alert email only.
+
+## PR-05: TPMO disclaimer + counts as data
+
+- Direction of truth: counts are still entered **only** in `tpmoCountsByArea` in `lib/site.ts` (CLAUDE.md). Pages render the disclaimer from it on the server, so a database outage can never blank or change a disclaimer. `lp.app_config.tpmo_counts` / `tpmo_disclaimer_text` is a **mirror** for database-side senders (auto-ack email in PR-06, daily report in PR-08, linter L-09 in PR-11). This is the reverse of the spec's wording ("read from app_config on all pages"); CLAUDE.md wins.
+- `lib/lp/tpmo-config.ts` builds both config values from `lib/site.ts`, plus `renderTpmoDisclaimerText()`, the plain-text disclaimer exactly as `<TpmoDisclaimer />` renders it. The protected component is unchanged.
+- Migration `20261224000000_lp_tpmo_config.sql` (not applied anywhere; G6):
+  - `lp.sync_tpmo_config(counts, text, source)`: service role only. Refuses zero or text counts, missing or future dates, a wrong recheck date (must be the October 1 after the count), "estimate"/"placeholder" sources, areas outside NJ/NY/PA, SHIP wording, or text missing the CMS sentence. Writes only on change, with one hash-chained `audit_log` row (before/after counts, commit).
+  - `lp.tpmo_disclaimer_en(area, name_scope)`: plain-text disclaimer for an area with the site's fallback rule (no recount → Bergen figures "in Bergen County, NJ"; no count at all → count-free wording).
+  - Re-seeds both rows from `lib/site.ts`, which also fixes the PR-01 seed's Hudson date (2026-11-28 → 2026-11-17).
+- Sync: the existing daily cron `/api/internal/sync-leads` calls `syncTpmoConfig()` after the drain. A recount merged into `lib/site.ts` reaches the database within a day; nothing to do by hand. Failure is logged and never breaks the lead drain.
+- Tests:
+  - `npm run test:lp-tpmo` (27 checks, in `npm test` and CI): the mirror equals `lib/site.ts`, the wording is the exact CY2027 sentence, the seed wording matches, and **no file outside `lib/site.ts` hard-codes a count** (acceptance grep).
+  - `npm run test:tpmo-html` (after `npm run build`; in CI): acceptance step 4 on every prerendered page (115 today): the page text contains the disclaimer with the counts `tpmoAreasFor(route)` says it must state.
+  - `npm run test:lp-db` now also runs `test_tpmo.sql` (30 checks).

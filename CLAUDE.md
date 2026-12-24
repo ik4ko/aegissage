@@ -35,6 +35,9 @@ Audience: 65+ and their adult children. iPad/Safari, reading glasses.
   recount is `null`; it never gets a placeholder, an estimate, or last
   year's number. The build warns when a count is over 12 months old or
   predates the last October 1.
+  `lp.app_config.tpmo_counts` in Supabase is only a mirror of
+  `tpmoCountsByArea`, synced daily by `lp.sync_tpmo_config()`; never edit it
+  by hand and never read counts for a page from the database.
 - Fallback rule: a page about a place with no count of its own (New York
   City, Philadelphia, other state pages) states the Bergen County figures
   and says "in Bergen County, NJ" in place of "in your area". Never let a
