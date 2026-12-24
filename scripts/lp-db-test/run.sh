@@ -42,7 +42,7 @@ done
 V1_SHA="$(cd "$ROOT" && node --experimental-strip-types --no-warnings scripts/test-lp-consent.mjs --print-sha)"
 set +e
 STATUS=0
-for t in test.sql test_intake.sql; do
+for t in test.sql test_intake.sql test_tpmo.sql; do
   "${PSQL[@]}" -d lp_test -t -A -o /dev/null -v v1_sha="$V1_SHA" -f "$HERE/$t" >>"$WORK/t.out" 2>&1 || { STATUS=$?; break; }
 done
 set -e

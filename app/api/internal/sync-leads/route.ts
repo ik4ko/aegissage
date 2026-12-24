@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { syncPendingLeads } from '@/lib/crm/dispatch';
 import { runLeadDigest } from '@/lib/notify/lead-digest';
+import { getServerSupabase } from '@/lib/supabase/server';
+import { syncTpmoConfig } from '@/lib/lp/tpmo-sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -62,6 +64,15 @@ async function run(req: NextRequest) {
       digest = { error: 'digest_failed' };
     }
 
+    /*
+      Lead pipeline PR-05: mirror the TPMO counts from lib/site.ts into
+      lp.app_config for database-side senders. Same posture as the digest:
+      it never throws, and it reports codes only. Until the lp schema is
+      applied it returns ok:false and nothing else changes.
+    */
+    const tpmo = await syncTpmoConfig(getServerSupabase());
+    if (!tpmo.ok) console.error(`[sync-leads] tpmo config sync skipped: ${tpmo.reason}`);
+
     if (!result.configured) {
       return NextResponse.json({
         ok: true,
@@ -69,10 +80,11 @@ async function run(req: NextRequest) {
         note:
           'CRM_INGEST_URL / CRM_INGEST_SECRET are not set. Leads remain queued ' +
           'in lead_sync_outbox and will drain once the bridge is configured.',
+        tpmo,
       });
     }
 
-    return NextResponse.json({ ok: true, ...result, digest });
+    return NextResponse.json({ ok: true, ...result, digest, tpmo });
   } catch (err) {
     console.error('[sync-leads] worker failed:', err);
     return NextResponse.json({ error: 'Sync failed' }, { status: 500 });

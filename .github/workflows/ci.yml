@@ -66,10 +66,21 @@ jobs:
       - name: Reference hub tests
         run: npm run test:glossary
 
+      # TPMO counts as data: the lp.app_config mirror equals lib/site.ts, the
+      # wording is the CY2027 CMS sentence, and no file hard-codes a count.
+      - name: TPMO config tests
+        run: npm run test:lp-tpmo
+
       - name: Production build
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://www.aegissage.com
+
+      # Acceptance step 4 (lead machine PR-05): every prerendered page carries
+      # the TPMO disclaimer with the counts lib/site.ts says that route must
+      # state. Reads the built HTML only; no server, no network.
+      - name: TPMO disclaimer on every built page
+        run: npm run test:tpmo-html
 
       # The repo has no test framework; validate-site.mjs is the regression
       # suite. It crawls every URL the sitemap advertises and asserts status
