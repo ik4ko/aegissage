@@ -149,7 +149,8 @@ export async function POST(req: Request) {
     zip: payload.zip || null,
     topic: payload.topic ?? null,
     preferred_contact: payload.preferredContact,
-    message: payload.message || null,
+    // No free-text box since PR-02 (K-07); the column stays for old rows.
+    message: null,
     source: payload.source,
     context: contextWithAnswers(payload),
     consent: true,
@@ -572,7 +573,7 @@ export async function POST(req: Request) {
     zip: payload.zip || null,
     preferredContact: payload.preferredContact,
     topic: payload.topic ?? null,
-    message: payload.message || null,
+    message: null,
     sourcePage: payload.source,
     attribution: extractAttribution(contextWithAnswers(payload)),
     consent: {

@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input, Textarea } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
@@ -334,8 +334,9 @@ export function ContactForm({
           Asked on every lead form and required: Yes, No or Not sure
           (Erekle's rule, Nov 16 2026). It is enrollment status, not health
           information. The hint tells the person NOT to send a Medicare
-          number: this form must never collect one, and the free-text box
-          below is where it would otherwise turn up.
+          number: this form must never collect one. There is no free-text box
+          on this form (lead machine PR-02): that is where a Medicare number
+          or health details would otherwise turn up.
         */}
         <PartsABField
           registration={register('partsAB')}
@@ -345,20 +346,6 @@ export function ContactForm({
           locale={locale}
         />
 
-        <Field
-          id={`${source}-message`}
-          label={t.message}
-          hint={t.messageHint}
-          error={err(errors.message?.message)}
-          optionalLabel={t.optional}
-        >
-          <Textarea
-            id={`${source}-message`}
-            rows={4}
-            invalid={Boolean(errors.message)}
-            {...register('message')}
-          />
-        </Field>
 
         {/*
           ── How did you find us? ──────────────────────────────────────────

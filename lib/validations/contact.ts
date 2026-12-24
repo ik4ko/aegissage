@@ -51,7 +51,14 @@ export const contactSchema = z
       z.enum(CONTACT_TOPICS).optional(),
     ),
     preferredContact: z.enum(PREFERRED_CONTACT).default('phone'),
-    message: z.string().trim().max(2000, 'Please keep this under 2000 characters.').optional(),
+    /*
+      No free-text box (lead machine PR-02, spec K-07, Dec 2026). A free-text
+      field is where health details, Medicare numbers and medications turn up,
+      and nothing on a lead form may capture those. There is deliberately no
+      `message` key: zod drops unknown keys, so a page left open from before
+      this change still submits, and whatever was typed is never stored,
+      emailed or sent to the CRM.
+    */
     /** Where the submission came from, e.g. "eligibility-quiz" or "about". */
     source: z.string().trim().max(80).default('contact-form'),
     /** Optional quiz answers attached to a submission from the quiz. */
