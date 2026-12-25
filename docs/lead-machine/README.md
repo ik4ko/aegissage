@@ -60,3 +60,28 @@ Decisions recorded Dec 20 2026:
   - `npm run test:lp-tpmo` (27 checks, in `npm test` and CI): the mirror equals `lib/site.ts`, the wording is the exact CY2027 sentence, the seed wording matches, and **no file outside `lib/site.ts` hard-codes a count** (acceptance grep).
   - `npm run test:tpmo-html` (after `npm run build`; in CI): acceptance step 4 on every prerendered page (115 today): the page text contains the disclaimer with the counts `tpmoAreasFor(route)` says it must state.
   - `npm run test:lp-db` now also runs `test_tpmo.sql` (30 checks).
+
+## PR-06: router (speed-to-lead), Call button, auto-reply gate
+
+- Migration `20261225000000_lp_router.sql` (not applied anywhere; G6).
+  - **Privilege fix (important):** Postgres lets everyone execute a new function by default, and PR-03 gave signed-in users access to the `lp` schema. So any signed-up Supabase user (not only Erekle) could have called `lp.redact_lead()`, `lp.hash_phone()` or `lp.can_contact()`. Every `lp` function is now closed and only the API list is opened (agent: `is_admin`, `approve_consent_text`, `agent_*`, auto-reply approve/off; service role: intake, TPMO sync, router). `test_router.sql` fails if any other `lp` function is open. **Every later lp migration must end with the same revoke + grants.**
+  - `lp.can_contact()`: a blocked touch no longer counts as one of the three call attempts.
+  - Staffed hours from `app_config.staffed_hours`: `lp.in_staffed_hours()`, `lp.next_staffed_start()` (holidays list honored).
+  - Router: `lp.router_due()` (what is due), `lp.router_claim()` (can_contact + exactly-once claim; a refusal is written at once as `blocked`), `lp.router_record()` (writes `contact_events` with the check made just before the send), `lp.router_expire_claims()`.
+    - agent email `[A] URGENT` (existing format): at once, every lead.
+    - push (ntfy): at once in staffed hours; after hours at 08:55 before the next opening; test leads at once. Masked: `A · 070xx · plan_ending · 0:42`. Tap opens `/admin/lead/<id>`.
+    - repeat push: A leads with no call 3 minutes after the first push, staffed hours.
+    - auto-reply: only if approved (below), the email box was ticked, not a duplicate, fraud score < 50; `can_contact('email','auto_ack')` at claim time. At most once: a send that never reports back is recorded `failed` after 10 minutes, never resent. Test leads get it only at an `@aegissage.com` address.
+    - Legacy backfilled contacts never reach the router; nothing older than 24 hours is sent.
+  - `app_config.auto_ack` starts **off**. `lp.approve_auto_ack(id, sha256)` (agent + TOTP, audited) turns it on for one exact template hash; the router passes the hash of the template in code, so any wording change stops it until re-approved. `lp.disable_auto_ack()` turns it off.
+  - Agent functions (agent + TOTP only): `agent_lead`, `agent_call_attempt` (step 7: writes `contact_events` with the can_contact result **before** the dialer opens; returns the phone only when allowed; one row per tap key), `agent_queue`, `agent_suppress` (stop all / stop emails; hashes only; audited).
+  - pg_cron job `lp-router-tick` every minute calls `lp.router_tick_http()`, which POSTs `/api/internal/router` only if Vault has `router_tick_url` and `router_tick_secret`.
+- Code: `lib/lp/router.ts` (loop + ntfy, pure), `lib/lp/router-run.ts` (Supabase/Resend wiring), `lib/lp/auto-ack.ts` (template, hash, TPMO disclaimer with Bergen figures "in Bergen County, NJ"). `/api/intake` runs the router for the new lead right after responding (replaces the PR-04 interim alert); `/api/internal/router` is the sweep (`ROUTER_TICK_SECRET`).
+- Agent pages: `/admin/queue` (A before B before C, then oldest), `/admin/lead/[id]` (big Call button, disabled with the reason when not allowed; contact history; "They asked to stop"), `/admin/auto-reply` (read the exact email, approve / turn off).
+- Tests: `npm run test:lp-router` (14 checks: masked push, ntfy request, claim/record loop, auto-reply wording and hash); `npm run test:lp-db` now also runs `test_router.sql` (steps 6 DB half, 7, 8, 9; timing; claims; privileges). Both now run in CI.
+
+### One-time setup for PR-06 (Erekle, when it goes to production)
+1. Phone: install the free **ntfy** app, subscribe to a long random topic (make one with the command in `.env.example`). Vercel → Environment Variables: `NTFY_TOPIC` = that topic.
+2. Vercel: `ROUTER_TICK_SECRET` = a random 40+ character value. Supabase → Vault: add `router_tick_secret` (same value) and `router_tick_url` = `https://www.aegissage.com/api/internal/router`.
+3. Open `/admin/auto-reply`, read the email, approve it (or leave it off; everything else works without it).
+4. Acceptance on the preview (PR-09's script automates it): a test lead on a fictional `201-555-01xx` number with an `@aegissage.com` email → push on the phone, `[A] URGENT` email, auto-reply (if approved), and the Call tap shows up under "Contact so far".

@@ -71,6 +71,16 @@ jobs:
       - name: TPMO config tests
         run: npm run test:lp-tpmo
 
+      # Lead machine PR-06: router loop, masked push payload, auto-reply wording.
+      - name: Router tests
+        run: npm run test:lp-router
+
+      # Every lp migration on a throwaway local Postgres (preinstalled on the
+      # runner) + the SQL assertions (append-only, consent, intake, TPMO
+      # mirror, router, Call tap, function privileges). Never touches Supabase.
+      - name: Lead pipeline database tests
+        run: npm run test:lp-db
+
       - name: Production build
         run: npm run build
         env:

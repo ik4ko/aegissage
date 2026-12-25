@@ -10,6 +10,16 @@ export default async function AdminHome() {
       <p>Agent: {label}.</p>
       <ul className="space-y-3">
         <li>
+          <Link className="text-ember-deep underline underline-offset-4" href="/admin/queue">
+            Callback list
+          </Link>
+        </li>
+        <li>
+          <Link className="text-ember-deep underline underline-offset-4" href="/admin/auto-reply">
+            Auto-reply email: read and approve
+          </Link>
+        </li>
+        <li>
           <Link className="text-ember-deep underline underline-offset-4" href="/admin/consent">
             Consent wording: read and approve
           </Link>
