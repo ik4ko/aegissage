@@ -13,6 +13,7 @@ import {
   type IntakeRpcPayload,
 } from '@/lib/lp/intake';
 import { spoolIntake } from '@/lib/lp/intake-spool';
+import { routeLeads } from '@/lib/lp/router-run';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,9 @@ export const dynamic = 'force-dynamic';
  *
  * Not linked from any public form yet. The forms move here once Erekle has
  * approved consent text v1 at /admin/consent (otherwise every grant is refused).
- * Until the PR-06 router exists, the agent alert email is sent from here.
+ * After a lead is stored, the PR-06 router sends the agent email and push and,
+ * if approved and consented, the auto-reply (lib/lp/router-run.ts). The spool
+ * fallback still emails Erekle directly, because the router needs the database.
  */
 
 const GENERIC_ERROR = `Something went wrong saving that. Please call ${advisor.phone}. I do not want you stuck.`;
@@ -143,20 +146,17 @@ export async function POST(req: Request) {
   }
 
   if (!result.replayed) {
+    // PR-06 router: agent email + push + consented auto-reply, right after the
+    // response (spec §6 step 1: no cron wait). The pg_cron sweep covers
+    // anything this run does not finish.
     after(async () => {
       try {
-        const alerts = await sendContactAlert(alertPayload(p), result.grade ?? undefined);
-        const email = alerts.find((a) => a.channel === 'email');
-        const outcome = email?.status === 'sent' ? 'sent' : email?.status === 'failed' ? 'failed' : 'blocked';
-        const { error } = await supabase.schema('lp').rpc('log_agent_alert', {
-          p_lead: result.lead_id,
-          p_provider: 'resend',
-          p_outcome: outcome,
-          p_provider_message_id: email?.providerMessageId ?? null,
-        });
-        if (error) console.error(`[intake] log_agent_alert failed for ${result.lead_id}: ${error.message}`);
+        const summary = await routeLeads(result.lead_id);
+        if ('due' in summary && (summary.failed > 0 || summary.skipped > 0)) {
+          console.warn(`[intake] router for ${result.lead_id}: ${JSON.stringify(summary)}`);
+        }
       } catch (err) {
-        console.error('[intake] agent alert failed:', err);
+        console.error(`[intake] router failed for ${result.lead_id}:`, err);
       }
     });
   }
