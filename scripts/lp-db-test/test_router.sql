@@ -252,7 +252,8 @@ select t.ok((select coalesce(string_agg(p.oid::regprocedure::text || ' → ' || 
                          else has_function_privilege(r.oid, p.oid, 'EXECUTE') end)
                and not (r0.rolname = 'authenticated' and p.proname in
                          ('is_admin','approve_consent_text','agent_lead','agent_call_attempt','agent_queue',
-                          'agent_suppress','agent_auto_ack_status','approve_auto_ack','disable_auto_ack'))
+                          'agent_suppress','agent_auto_ack_status','approve_auto_ack','disable_auto_ack',
+                          'agent_log_call','agent_log_soa','agent_log_enrollment','agent_lead_records'))
                and not (r0.rolname = 'service_role' and p.proname in
                          ('intake_lead','log_agent_alert','sync_tpmo_config','tpmo_disclaimer_en',
                           'router_due','router_claim','router_record','router_expire_claims'))),

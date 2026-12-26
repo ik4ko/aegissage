@@ -85,3 +85,19 @@ Decisions recorded Dec 20 2026:
 2. Vercel: `ROUTER_TICK_SECRET` = a random 40+ character value. Supabase → Vault: add `router_tick_secret` (same value) and `router_tick_url` = `https://www.aegissage.com/api/internal/router`.
 3. Open `/admin/auto-reply`, read the email, approve it (or leave it off; everything else works without it).
 4. Acceptance on the preview (PR-09's script automates it): a test lead on a fictional `201-555-01xx` number with an `@aegissage.com` email → push on the phone, `[A] URGENT` email, auto-reply (if approved), and the Call tap shows up under "Contact so far".
+
+## PR-07: agent quick forms (calls, SOA, applications) + qualified_call
+
+- Migration `20261226000000_lp_agent_forms.sql` (not applied anywhere; G6).
+  - Agent functions (agent + TOTP only, append-only rows, one row per form key): `lp.agent_log_call`, `lp.agent_log_soa`, `lp.agent_log_enrollment`, `lp.agent_lead_records`. Ends with the PR-06 revoke + grants.
+  - **Sales call without an SOA is rejected** twice over: the PR-01 CHECK `sales_needs_soa` (any writer) and the form function (plain reason). New trigger `calls_soa_check`: the SOA must be this person's and on file before plans were discussed. Same day is fine (no 48-hour wait, K-05).
+  - Public line = triage only (new CHECK `public_is_triage`, C-07). Recorded line still needs the disclaimer at ≤ 60 s and before benefits (C-01) and a Sunfire recording (C-07).
+  - An MA application needs an SOA whose scope covers MA; a Part D application needs one covering Part D. Medigap needs none.
+  - Events by trigger, so every writer produces them exactly once (spec §4): `call_connected` (cc:), **`qualified_call`** (qc:, connected ≥ 60 s AND caller confirmed Parts A and B AND ZIP in scope), `soa_signed` (soa:), `application_submitted` (as:), `enrollment_effective` (ee:). Keys use the original row of a correction chain, so a correction never counts twice. Props are allow-listed: no PII, no carrier, no plan, no SOA scope.
+  - Lead status only moves forward (contacted → qualified → soa → enrolled). `lp.on_enrollment()` now marks "enrolled" only for submitted, pending or effective applications; every application record still moves the lead to the 10-year class.
+  - Retention: public-line calls 6 years, recorded-line calls, SOAs and applications 10 years (from `app_config.retention_years`).
+- Agent page `/admin/lead/[id]` → "After the call": Log a call, Record the Scope of Appointment, Record an application, plus what is on record and what was counted. No notes box (C-06); the only typed fields are references (no spaces) and the insurance company name. "Parts A and B confirmed" starts at "Not asked" on purpose: the web answer does not count as confirmed.
+- Tests: `npm run test:lp-agent-forms` (23 checks, in `npm test`); `npm run test:lp-db` now also runs `test_forms.sql` (59 checks: acceptance "sales call without SOA rejected" + "QC event fires", disclaimer timing, corrections, events, privileges, append-only).
+
+### One-time setup for PR-07
+Nothing new. It uses the PR-03 sign-in and the PR-06 privilege model.
