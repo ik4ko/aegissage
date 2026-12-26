@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/lp/admin-auth';
+import { errorCode, parseCallForm, parseEnrollmentForm, parseSoaForm, type Parsed } from '@/lib/lp/agent-forms';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -35,4 +36,37 @@ export async function stopContact(formData: FormData): Promise<void> {
   if (!UUID.test(lead)) redirect('/admin/queue');
   const { error } = await supabase.schema('lp').rpc('agent_suppress', { p_lead: lead, p_channel: channel, p_reason: reason });
   redirect(`/admin/lead/${lead}?${error ? 'e=stop' : `ok=stopped-${channel}`}`);
+}
+
+// ── PR-07: quick forms after the call ─────────────────────────────────────
+// Each form carries a fresh key from the page render, so sending it twice
+// (double tap, reload) writes one row. The lp.agent_log_* functions check
+// everything again; refusals come back as a code shown in plain words.
+
+type Rpc = 'agent_log_call' | 'agent_log_soa' | 'agent_log_enrollment';
+
+async function submitRecord(formData: FormData, parse: (f: FormData) => Parsed, rpc: Rpc, okCode: (r: Record<string, unknown>) => string) {
+  const { supabase } = await requireAdmin();
+  const lead = String(formData.get('lead') ?? '');
+  if (!UUID.test(lead)) redirect('/admin/queue');
+  const parsed = parse(formData);
+  if (!parsed.ok) redirect(`/admin/lead/${lead}?fe=${parsed.code}#records`);
+  const { data, error } = await supabase.schema('lp').rpc(rpc, { p: parsed.payload });
+  revalidatePath(`/admin/lead/${lead}`);
+  if (error) redirect(`/admin/lead/${lead}?fe=${errorCode(error.message)}#records`);
+  redirect(`/admin/lead/${lead}?ok=${okCode((data ?? {}) as Record<string, unknown>)}#records`);
+}
+
+const firedQc = (r: Record<string, unknown>) => Array.isArray(r.events) && r.events.includes('qualified_call');
+
+export async function logCall(formData: FormData): Promise<void> {
+  await submitRecord(formData, parseCallForm, 'agent_log_call', (r) => (firedQc(r) ? 'call-qc' : 'call'));
+}
+
+export async function logSoa(formData: FormData): Promise<void> {
+  await submitRecord(formData, parseSoaForm, 'agent_log_soa', () => 'soa');
+}
+
+export async function logEnrollment(formData: FormData): Promise<void> {
+  await submitRecord(formData, parseEnrollmentForm, 'agent_log_enrollment', () => 'enrollment');
 }

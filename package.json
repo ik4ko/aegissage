@@ -13,7 +13,7 @@
     "test:digest": "node scripts/test-digest.mjs",
     "test:math": "node scripts/test-medicare-math.mjs",
     "test:score": "node --experimental-strip-types scripts/test-lead-score.mjs",
-    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router",
+    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router && npm run test:lp-agent-forms",
     "test:partners": "node --experimental-strip-types --no-warnings scripts/test-partner-request.mjs",
     "test:questions": "node --experimental-strip-types --no-warnings scripts/test-medicare-questions.mjs",
     "test:locations": "node --experimental-strip-types --no-warnings scripts/test-location-pages.mjs",
@@ -26,6 +26,7 @@
     "test:lp-intake": "node --experimental-strip-types --no-warnings scripts/test-lp-intake.mjs",
     "test:lp-tpmo": "node --experimental-strip-types --no-warnings scripts/test-lp-tpmo.mjs",
     "test:lp-router": "node --experimental-strip-types --no-warnings scripts/test-lp-router.mjs",
+    "test:lp-agent-forms": "node --experimental-strip-types --no-warnings scripts/test-lp-agent-forms.mjs",
     "test:tpmo-html": "node --experimental-strip-types --no-warnings scripts/test-tpmo-html.mjs",
     "test:lp-db": "bash scripts/lp-db-test/run.sh"
   },

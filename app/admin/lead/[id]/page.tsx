@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/lp/admin-auth';
 import { NEED_LABEL, PURPOSE_LABEL, fmtEt, formatUsPhone, gateText } from '@/lib/lp/admin-labels';
 import { CallButton } from './call-button';
 import { stopContact } from './actions';
+import { Records, type LeadRecords } from './records';
+import { formErrorText, isoToEtLocal } from '@/lib/lp/agent-forms';
 
 type LeadView = {
   lead: {
@@ -23,6 +26,10 @@ const MESSAGES: Record<string, string> = {
   'stopped-all': 'Done. No calls, texts or emails to this person from now on.',
   'stopped-email': 'Done. No more emails to this person.',
   'stopped-call': 'Done. No more calls to this person.',
+  call: 'Call saved.',
+  'call-qc': 'Call saved. Counted as a qualified call.',
+  soa: 'Scope of Appointment saved. You can now log the recorded-line call.',
+  enrollment: 'Application saved.',
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -35,7 +42,7 @@ export default async function LeadPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; e?: string }>;
+  searchParams: Promise<{ ok?: string; e?: string; fe?: string }>;
 }) {
   const { supabase } = await requireAdmin();
   const { id } = await params;
@@ -45,6 +52,8 @@ export default async function LeadPage({
   if (error) return <p role="alert">Could not load this lead: {error.message}</p>;
   if (!data) notFound();
   const v = data as LeadView;
+  const rec = await supabase.schema('lp').rpc('agent_lead_records', { p_lead: id });
+  const records = (rec.data ?? { calls: [], soas: [], enrollments: [], events: [] }) as LeadRecords;
   const l = v.lead;
   const lastGrant = [...v.consent].reverse().find((c) => c.kind === 'grant');
 
@@ -57,6 +66,11 @@ export default async function LeadPage({
       </p>
 
       {sp.ok && MESSAGES[sp.ok] ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">{MESSAGES[sp.ok]}</p> : null}
+      {sp.fe ? (
+        <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">
+          Not saved. {formErrorText(sp.fe)}
+        </p>
+      ) : null}
       {sp.e ? (
         <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">
           {sp.e === 'confirm' ? 'Tick the box to confirm first.' : 'That did not go through. Nothing was changed.'}
@@ -110,6 +124,19 @@ export default async function LeadPage({
           </ul>
         )}
       </section>
+
+      {rec.error ? (
+        <p role="alert">Could not load calls and applications: {rec.error.message}</p>
+      ) : (
+        <Records
+          leadId={l.id}
+          records={records}
+          keys={{ call: randomUUID(), soa: randomUUID(), enrollment: randomUUID() }}
+          nowEt={isoToEtLocal(new Date())}
+          defaultAb="not_asked"
+          defaultZip={l.geo_in_scope ? 'yes' : 'no'}
+        />
+      )}
 
       <section className="space-y-4 rounded-xl border border-ink/20 bg-white p-5">
         <h2 className="font-display text-2xl">They asked to stop</h2>
