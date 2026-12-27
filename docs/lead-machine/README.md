@@ -101,3 +101,28 @@ Decisions recorded Dec 20 2026:
 
 ### One-time setup for PR-07
 Nothing new. It uses the PR-03 sign-in and the PR-06 privilege model.
+
+## PR-08: measurement (outbox → GA4, Google Ads CSV, rules, daily report)
+
+- Migration `20261227000000_lp_measurement.sql` (not applied anywhere; G6). Ends with the PR-06 revoke + grants.
+  - **Outbox rows are written by a trigger on `lp.events`**, in the same transaction, with stripped payloads only (spec §4):
+    - `ga4`: `lead_qualified` → `qualify_lead`, `qualified_call` → `qualified_call`. Params: `source_channel`, `campaign`, `line`. `non_personalized_ads: true`. Test events go to GA4's **validation** endpoint only, never collected (step 10).
+    - `google_offline`: `lead_submitted`, `lead_qualified`, `qualified_call`, `application_submitted`, only for leads that arrived with a gclid. GCLID + conversion name + time + value 0. No hashed email/phone (no enhanced conversions, A-7). Test rows are built and marked `skipped_policy` ("never uploaded", step 10).
+    - `meta_capi`: nothing until PR-13 (dataset category check, A-6).
+  - **K-11 (new conflict): `lead_submitted` is not sent to GA4 from the server.** The spec says "GA4 MP as `generate_lead`", but the browser already sends GA4 `generate_lead` after every stored form (`lib/analytics.ts`, PR #47). Sending a server copy too would count every lead twice. GA4 gets only what the browser cannot see (qualified lead, qualified call). To change this, edit `app_config.measurement.ga4.event_names`.
+  - Drain (service role): `lp.outbox_claim('ga4')` / `lp.outbox_result()`. Backoff 1, 2, 4 … 128 min, 8 attempts, then `dead`; a 4xx or a validation error is `dead` at once; a send that never reports back within 10 min is `dead`, **not resent** (GA4 has no dedupe; an honest count beats a double one); rows older than 72 h are `dead` (GA4 refuses them). `lp.outbox_dead_alerts()` = one email per destination per day.
+  - Rules: `EXP-100-TEST` (status `blocked_acceptance` until PR-09) and T-01p..T-08p, all `provisional` (K-01). `lp.evaluate_rules()` picks metrics from a fixed list (no SQL in config), honours `min_sample` (E-04), runs every 15 min, writes `rule_evaluations` only when a result changes plus one snapshot per rule per day, and never writes campaigns or budgets (G3). Spend and impressions are not recorded yet, so T-01p and T-08p say `no_data`; T-07p is inactive until the P1 max CPQC exists.
+  - Speed and missed calls use the staffed-hours clock (`lp.staffed_minutes`). A lead not called yet counts with the time it has waited so far.
+  - Daily report: `lp.funnel(from, to)` (aggregates, no tests, no legacy backfill), `lp.daily_report(day)`, `lp.report_claim()` = due at 07:30 ET for yesterday, exactly once (`lp.job_runs`). Retries a failed send up to 3 times.
+  - Agent functions (agent + TOTP, audited): `agent_measurement`, `agent_offline_mark_uploaded`, `agent_outbox_replay('ga4')`.
+  - pg_cron job `lp-measure-tick` every 5 minutes → `/api/internal/measure`, only once Vault has `measure_tick_url` + `measure_tick_secret`.
+- Code: `lib/lp/ga4-mp.ts` (request + answer, refuses anything off the allow-list), `lib/lp/offline-csv.ts` (Google "conversions from clicks" CSV, New York time), `lib/lp/daily-report.ts` (report + alert wording), `lib/lp/measure.ts` (the tick, pure), `lib/lp/measure-run.ts` (Supabase/GA4/Resend wiring), `app/api/internal/measure` (`MEASURE_TICK_SECRET`; `?report=now` sends one report at once under its own key).
+- Agent page `/admin/conversions`: where the copies went, the Google Ads upload rows (download the CSV → upload in Google Ads → tick "I uploaded this file" → those exact rows are marked sent), failed GA4 sends with "Send them again", last report.
+- Report email goes to `advisor.email` (contact@aegissage.com): counts only. Spend, cost per QC and tap-to-call taps say "not recorded" / "in GA4" until a spend source exists (Demand-capture monitor, later).
+- Tests: `npm run test:lp-measure` (18 checks: GA4 body and endpoints against a local fake GA4, refusals, CSV layout and injection, report wording, tick loop; in `npm test` and CI). `npm run test:lp-db` now also runs `test_measure.sql` (72 checks: outbox rows and PII-free payloads, step 10 DB half, backoff, dead letter, stale and too-old rows, staffed clock, rules and min sample, G3, step 11, report claim once, agent functions, privileges).
+
+### One-time setup for PR-08 (Erekle, when it goes to production)
+1. GA4 → Admin → Data streams → the aegissage.com web stream → Measurement Protocol API secrets → Create (any nickname). Vercel → Environment Variables: `GA4_API_SECRET` = that value. (Optional: in GA4 → Admin → Events, mark `qualify_lead` and `qualified_call` as key events.)
+2. Vercel: `MEASURE_TICK_SECRET` = a random 40+ character value. Supabase → Vault: `measure_tick_secret` (same value) and `measure_tick_url` = `https://www.aegissage.com/api/internal/measure`.
+3. Only when Google Search ads start (after the health-insurance certification): in Google Ads create four "Import → Conversions from clicks" actions named exactly `Lead`, `Qualified lead`, `Qualified call`, `Application submitted`. Until then the Google Ads list stays empty (no gclids).
+4. Acceptance on the preview: `curl -H "Authorization: Bearer <MEASURE_TICK_SECRET>" "https://<preview>/api/internal/measure?report=now"` (PR-09's script automates it) → the report email arrives at contact@aegissage.com; a test lead leaves its counts unchanged.

@@ -15,6 +15,11 @@ export default async function AdminHome() {
           </Link>
         </li>
         <li>
+          <Link className="text-ember-deep underline underline-offset-4" href="/admin/conversions">
+            Conversions and daily report
+          </Link>
+        </li>
+        <li>
           <Link className="text-ember-deep underline underline-offset-4" href="/admin/auto-reply">
             Auto-reply email: read and approve
           </Link>

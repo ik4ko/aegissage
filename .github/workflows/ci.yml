@@ -75,6 +75,11 @@ jobs:
       - name: Router tests
         run: npm run test:lp-router
 
+      # Lead machine PR-08: GA4 request shape, Google offline CSV, daily
+      # report wording, measurement tick loop (fake GA4, no network).
+      - name: Measurement tests
+        run: npm run test:lp-measure
+
       # Every lp migration on a throwaway local Postgres (preinstalled on the
       # runner) + the SQL assertions (append-only, consent, intake, TPMO
       # mirror, router, Call tap, function privileges). Never touches Supabase.
