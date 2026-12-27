@@ -253,10 +253,13 @@ select t.ok((select coalesce(string_agg(p.oid::regprocedure::text || ' → ' || 
                and not (r0.rolname = 'authenticated' and p.proname in
                          ('is_admin','approve_consent_text','agent_lead','agent_call_attempt','agent_queue',
                           'agent_suppress','agent_auto_ack_status','approve_auto_ack','disable_auto_ack',
-                          'agent_log_call','agent_log_soa','agent_log_enrollment','agent_lead_records'))
+                          'agent_log_call','agent_log_soa','agent_log_enrollment','agent_lead_records',
+                          'agent_measurement','agent_offline_mark_uploaded','agent_outbox_replay'))
                and not (r0.rolname = 'service_role' and p.proname in
                          ('intake_lead','log_agent_alert','sync_tpmo_config','tpmo_disclaimer_en',
-                          'router_due','router_claim','router_record','router_expire_claims'))),
+                          'router_due','router_claim','router_record','router_expire_claims',
+                          'outbox_claim','outbox_result','outbox_dead_alerts','evaluate_rules',
+                          'report_claim','job_claim','job_record'))),
   'every lp function is closed except the explicit API list');
 
 select t.ok(true, 'ALL LP ROUTER TESTS PASSED');
