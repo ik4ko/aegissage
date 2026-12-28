@@ -126,3 +126,30 @@ Nothing new. It uses the PR-03 sign-in and the PR-06 privilege model.
 2. Vercel: `MEASURE_TICK_SECRET` = a random 40+ character value. Supabase → Vault: `measure_tick_secret` (same value) and `measure_tick_url` = `https://www.aegissage.com/api/internal/measure`.
 3. Only when Google Search ads start (after the health-insurance certification): in Google Ads create four "Import → Conversions from clicks" actions named exactly `Lead`, `Qualified lead`, `Qualified call`, `Application submitted`. Until then the Google Ads list stays empty (no gclids).
 4. Acceptance on the preview: `curl -H "Authorization: Bearer <MEASURE_TICK_SECRET>" "https://<preview>/api/internal/measure?report=now"` (PR-09's script automates it) → the report email arrives at contact@aegissage.com; a test lead leaves its counts unchanged.
+
+## PR-09: acceptance run = the spend gate
+
+- Migration `20261228000000_lp_acceptance.sql` (not applied anywhere; G6). Ends with the PR-06 revoke + grants.
+  - `lp.acceptance_runs`: one row per run, opened by `acceptance_begin()`, closed once by `acceptance_finish()`, then frozen; never deleted.
+  - Service-role functions, each limited to the run's own **test** lead (fictional `201/551/973/862-555-01xx`, never used before, so never a duplicate): `acceptance_begin` (refuses with a plain reason if the pepper is missing, the consent text is not approved, or the site shows other wording), `acceptance_check` (database half of steps 2, 4, 5, 6, 7, 9, 10, 11; read-only, no phone or email in the answer), `acceptance_quiet_hours` (step 8, written to `audit_log`), `acceptance_suppress` (step 9: one suppression row on the fictional number only, never the email), `acceptance_append_only_probe` (step 12, rolled back), `acceptance_finish`.
+  - `acceptance_finish` re-checks every step the database can see **itself**; the script only supplies what the database cannot see: 1 (HTTP 200, not spooled), 3 (browser), 4 (page HTML), 6 (ntfy received). All 12 green → `experiments.acceptance_test_passed_at = now()` and `EXP-100-TEST` moves `blocked_acceptance → draft`. A failed run is kept and changes nothing. One audit row either way.
+  - **The gate:** `acceptance_test_passed_at` can be set only by `acceptance_finish` (direct UPDATE refused, even as owner); an experiment cannot be `running` without it; a campaign cannot be `ENABLED` / active / running / live while `EXP-100-TEST` has no pass. Starting the test (status `running`, start date) stays your G3 decision.
+- Script `scripts/e2e-synthetic.ts` (`npm run acceptance -- --base https://<preview>`): steps 3 + 4 first (read-only), then the test form, router, ntfy topic poll, **one Call tap from you** (step 7), quiet hours, suppression, `/api/internal/measure?report=now` (GA4 drain + report email), then `acceptance_finish`. Prints the 12 lines and exits 0 only on a pass. Refuses to start outside 08:00–20:30 New York time (the Call tap would be refused in quiet hours). Logic in `lib/lp/acceptance.ts`.
+- `--pages-only`: steps 3 + 4 (page half) with no database and no lead; CI now runs it against the built site (Playwright, real browser after hydration). The lead-form pages checked are `/`, `/contact`, `/about`, `/book` (8 consent boxes today).
+- Workflow `.github/workflows/acceptance.yml` (Actions → "Acceptance run (spend gate)" → Run workflow): same script from GitHub. It appears in the Actions list only once this file is on `main`; before that, run it from your Mac.
+- Tests: `npm run test:lp-acceptance` (21 checks, in `npm test` and CI); `npm run test:lp-db` now also runs `test_acceptance.sql` (36 checks: preconditions, a full green run, the gate before and after, a failed run changes nothing, a real lead is refused, privileges).
+- Runbook for go-live and incidents: `runbooks.md`.
+
+### Running it (Erekle, once PR-01..09 are applied and the preview has its env)
+Pick a weekday 09:00–20:00 ET, phone in hand, signed in at `<preview>/admin`.
+- From your Mac: put the five values below in your shell (or `.env.local`, never committed) and run `npm run acceptance -- --base https://<preview>`.
+- Or from GitHub (after PR-09 is on `main`): add the secrets once, then Actions → Run workflow → paste the preview URL.
+
+| Value | Where it comes from |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | the Supabase project the preview writes to (Project Settings → API) |
+| `NTFY_TOPIC` (`NTFY_TOKEN` if set) | the same values as in Vercel |
+| `MEASURE_TICK_SECRET` | the same value as in Vercel |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | only if previews are protected (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) |
+
+When the log prints `STEP 7`, open the printed lead link on your phone, tap Call, hang up. About 3–5 minutes in total. You also receive: the TEST push, the `[A] URGENT` email, the auto-reply at contact@aegissage.com (if approved) and a "report now" email.
