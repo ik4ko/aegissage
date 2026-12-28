@@ -259,7 +259,9 @@ select t.ok((select coalesce(string_agg(p.oid::regprocedure::text || ' → ' || 
                          ('intake_lead','log_agent_alert','sync_tpmo_config','tpmo_disclaimer_en',
                           'router_due','router_claim','router_record','router_expire_claims',
                           'outbox_claim','outbox_result','outbox_dead_alerts','evaluate_rules',
-                          'report_claim','job_claim','job_record'))),
+                          'report_claim','job_claim','job_record',
+                          'acceptance_begin','acceptance_check','acceptance_quiet_hours','acceptance_suppress',
+                          'acceptance_append_only_probe','acceptance_finish'))),
   'every lp function is closed except the explicit API list');
 
 select t.ok(true, 'ALL LP ROUTER TESTS PASSED');

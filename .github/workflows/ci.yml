@@ -86,6 +86,11 @@ jobs:
       - name: Lead pipeline database tests
         run: npm run test:lp-db
 
+      # Lead machine PR-09: the pure parts of the acceptance run (test form
+      # body, disclaimer and consent-box checks, ntfy match). No network.
+      - name: Acceptance run logic tests
+        run: npm run test:lp-acceptance
+
       - name: Production build
         run: npm run build
         env:
@@ -116,6 +121,11 @@ jobs:
           done
           curl -fsS -o /dev/null http://localhost:3200/ || { echo "server never came up"; exit 1; }
           BASE=http://localhost:3200 node scripts/validate-site.mjs
+          # Acceptance steps 3 + 4 (page half) on the built site: consent
+          # boxes unchecked on load in a real browser, disclaimer counts in
+          # the server HTML. No database, no test lead.
+          npx playwright install --with-deps chromium >/dev/null
+          npm run acceptance -- --pages-only --base http://localhost:3200
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3200
 

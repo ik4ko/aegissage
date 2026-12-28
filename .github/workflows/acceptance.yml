@@ -1,0 +1,81 @@
+name: Acceptance run (spend gate)
+
+# Lead machine PR-09, spec §9. Runs the 12-step pre-launch acceptance test
+# against a Vercel preview with one TEST lead on a fictional 555-01xx number.
+# Only when all 12 steps pass does the database set
+# lp.experiments.acceptance_test_passed_at, which no campaign can be ENABLED
+# without. Starting the $100 test is still Erekle's decision (G3).
+#
+# Start it by hand: Actions → "Acceptance run (spend gate)" → Run workflow,
+# paste the preview URL. Step 7 needs one tap on the phone (the log prints
+# the lead link). Run it between 08:00 and 20:30 New York time.
+#
+# Secrets (repository → Settings → Secrets and variables → Actions):
+#   ACCEPTANCE_SUPABASE_URL, ACCEPTANCE_SUPABASE_SERVICE_ROLE_KEY
+#       the Supabase project the preview writes to
+#   NTFY_TOPIC (and NTFY_TOKEN if the topic is protected)   same as Vercel
+#   MEASURE_TICK_SECRET                                     same as Vercel
+#   VERCEL_AUTOMATION_BYPASS_SECRET   only if previews are protected
+#
+# Nothing here deploys, and it never touches production data other than the
+# one test lead the pipeline is built to exclude from every count.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Preview origin, e.g. https://aegissage-git-lead-machine-pr-09-ik4ko.vercel.app'
+        required: true
+        type: string
+      call_wait_seconds:
+        description: 'How long to wait for the Call tap (step 7)'
+        required: false
+        default: '600'
+        type: string
+
+concurrency:
+  group: acceptance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium >/dev/null
+
+      - name: Run the 12 steps
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          CALL_WAIT: ${{ inputs.call_wait_seconds }}
+          SUPABASE_URL: ${{ secrets.ACCEPTANCE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.ACCEPTANCE_SUPABASE_SERVICE_ROLE_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          MEASURE_TICK_SECRET: ${{ secrets.MEASURE_TICK_SECRET }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run acceptance -- --base "$BASE_URL" --commit "$GITHUB_SHA" --call-wait "$CALL_WAIT" --out acceptance-result.json
+
+      # Step results only: run id, pass/fail, plain-language detail. No phone,
+      # email, name or secret.
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-result
+          path: acceptance-result.json
+          if-no-files-found: ignore
+          retention-days: 90
