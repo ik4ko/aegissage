@@ -1,4 +1,4 @@
-# Lead machine runbooks (PR-09)
+# Lead machine runbooks (PR-09, R-9 added in PR-10)
 
 Plain steps for going live and for when something goes wrong. Spec §11 has
 the original runbooks; this file is the version that matches what was built
@@ -120,7 +120,10 @@ select lp.redact_lead('<lead id>', '<request id>');
 Removed: name, email and phone on never-enrolled leads. Kept, and say so in
 the reply: consent records (proof of permission), the suppression hash (so
 they are never contacted again), call / SOA / enrollment records (CMS and
-carrier retention).
+carrier retention). Also say: encrypted nightly backups are kept 30 days,
+so a copy made before the deletion is gone within 30 days (PR-10). If the
+database is ever restored from a backup, run the `redact_lead` calls from
+`lp.deletion_requests` again before anyone uses it.
 
 **R-8 Bot traffic.** Signal: rule T-04p, or many leads from one network in
 10 minutes (they get `fraud_score ≥ 50` and no auto-reply). Block the range
@@ -129,3 +132,25 @@ invalid clicks to the ad platform.
 ```sql
 select fraud_flags, count(*) from lp.leads where created_at > now() - interval '1 day' group by 1;
 ```
+
+**R-9 Restore from backup (PR-10).** Signal: data lost or damaged in
+Supabase. Stop: turn the router off (pause the cron jobs) so nothing is
+sent from a half-restored database. Then:
+1. GitHub → Actions → "Nightly encrypted backup" → the last green run from
+   before the damage → download the artifact (zip).
+2. On your Mac, check it first: `bash scripts/lp-backup/restore-drill.sh
+   --file ~/Downloads/<artifact>.zip` (must say RESTORE DRILL PASSED).
+3. Restore into a **new** Supabase project or branch (never over the damaged
+   one until you have looked at both): add `--target "<its connection
+   string>"`. The script refuses the production project id.
+4. Re-enter the Vault secrets there (`phone_pepper` = Vercel
+   `PHONE_HASH_PEPPER`, the tick URLs and secrets). Backups never hold them.
+5. Re-run the R-7 redactions listed in `lp.deletion_requests`, then the
+   acceptance run before pointing Vercel at it. Anything written after the
+   backup (leads from the spool, calls you logged) is re-entered from the
+   alert emails and the spool replay (R-4).
+
+**Monthly restore drill (PR-10, spec §12).** First weekday of the month,
+10 minutes: download last night's artifact, run `npm run backup:drill --
+--file ~/Downloads/<artifact>.zip`. It must end with RESTORE DRILL PASSED.
+If it fails, keep the output and fix it before relying on backups.

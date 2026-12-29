@@ -30,6 +30,8 @@
     "test:lp-measure": "node --experimental-strip-types --no-warnings scripts/test-lp-measure.mjs",
     "test:tpmo-html": "node --experimental-strip-types --no-warnings scripts/test-tpmo-html.mjs",
     "test:lp-db": "bash scripts/lp-db-test/run.sh",
+    "test:lp-backup": "bash scripts/lp-backup/test.sh",
+    "backup:drill": "bash scripts/lp-backup/restore-drill.sh",
     "test:lp-acceptance": "node --experimental-strip-types --no-warnings scripts/test-lp-acceptance.mjs",
     "acceptance": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/e2e-synthetic.ts"
   },

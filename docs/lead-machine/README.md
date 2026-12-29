@@ -153,3 +153,27 @@ Pick a weekday 09:00–20:00 ET, phone in hand, signed in at `<preview>/admin`.
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | only if previews are protected (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) |
 
 When the log prints `STEP 7`, open the printed lead link on your phone, tap Call, hang up. About 3–5 minutes in total. You also receive: the TEST push, the `[A] URGENT` email, the auto-reply at contact@aegissage.com (if approved) and a "report now" email.
+
+## PR-10: nightly encrypted backup + restore drill
+
+- No migration. Nothing in the site or the database changes.
+- Workflow `.github/workflows/lp-backup.yml`, every night at 08:23 UTC (03:23 New York in winter), and by hand (Actions → "Nightly encrypted backup" → Run workflow). **Off until `LP_BACKUP_ENABLED` = `true`** (setup below), so it never fails before it is set up.
+  1. `pg_dump` (Postgres 17, custom format) of the `lp` and `public` schemas. Not backed up: `auth`, `vault` (phone pepper, tick secrets), `storage`, `cron`. Row counts are taken just before and just after the dump.
+  2. **Restore check on every run:** the dump is restored into a throwaway Postgres on the runner (Supabase stand-ins from `scripts/lp-db-test/stubs.sql`, the source's role names) and every table's row count must lie between the two source counts. A dump that does not restore fails the run.
+  3. `tar(db.dump + manifest.json + roles.txt)` is encrypted with **age** to `LP_BACKUP_AGE_RECIPIENT` and uploaded as an Actions artifact, **kept 30 days** (`retention-days: 30`), with a `.sha256`. The plaintext is deleted; the private key is never on GitHub.
+  - **The repository is public.** Anyone signed in to GitHub may be able to download the artifact. It holds ciphertext only: the table list and row counts are inside the encrypted file, and the log prints only file size, table count and "restore check passed" (tested). Use a post-quantum key (below) because these copies hold leads for up to 30 days.
+  - A failed run sends GitHub's own failure email to the repository owner. GitHub turns off scheduled workflows in a public repository after 60 days with no repository activity and warns by email first; re-enable it on the Actions page if that happens.
+  - Reads production through the connection string; never writes to it.
+- Restore drill `scripts/lp-backup/restore-drill.sh` (`npm run backup:drill -- --file <artifact.zip>`), monthly on your Mac (spec §12): ciphertext sha256 → decrypt with your key → dump sha256 = manifest → restore into a throwaway local Postgres (or `--target` a new Supabase project/branch; the production project id is refused) → **every table has exactly the row count of that night** → consent text hashes and `app_config` present → plaintext deleted. Exit 0 and `RESTORE DRILL PASSED` = pass.
+- Recovery steps: `runbooks.md` R-9. Deletion requests (R-7): the reply now also says backups age out within 30 days, and a restore re-runs the `lp.deletion_requests` redactions.
+- Tests: `npm run test:lp-backup` (31 checks, in CI; needs Postgres + age). Builds a database from every migration, fills it with the database tests' leads, consent, events and audit chain, backs it up with a throwaway key, and checks: restore check, ciphertext only, no table or URL in the log, drill passes (also from the artifact zip), restored audit hash chain identical, append-only triggers still refuse UPDATE, sequences continue, wrong key / damaged file / production target refused, workflow is nightly, 30 days, off until enabled, never on pull requests.
+- Cost: $0 (public repository: Actions minutes and artifact storage are free).
+
+### One-time setup for PR-10 (Erekle, after merge; about 10 minutes)
+1. Mac: `brew install age postgresql@17`, then make the backup key: `age-keygen -pq -o ~/aegis-backup.key` (prints `Public key: age1pq1...`). Put a copy of the file in your password manager. Never in Git, Vercel or GitHub.
+   (If you prefer one key for everything, the spool key `~/aegis-spool.key` also works; its public key is `LP_SPOOL_AGE_RECIPIENT`. It is not post-quantum.)
+2. Supabase → Project Settings → Database → Connection string → **Session pooler** (GitHub's runners have no IPv6, so not "Direct"), with the database password filled in.
+3. GitHub → this repository → Settings → Secrets and variables → Actions:
+   - Secrets → New: `LP_BACKUP_DB_URL` = the string from step 2.
+   - Variables → New: `LP_BACKUP_AGE_RECIPIENT` = the `age1pq1...` public key; `LP_BACKUP_ENABLED` = `true`.
+4. Actions → "Nightly encrypted backup" → Run workflow. When it is green, download the artifact and run the drill once: `npm run backup:drill -- --file ~/Downloads/<artifact>.zip`.

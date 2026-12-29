@@ -421,7 +421,7 @@ If any touch happened after suppression: stop all sends (disable router), insert
 - [ ] RLS review monthly: `select * from pg_policies where schemaname='lp';` + Supabase advisors (`get_advisors security`).
 - [ ] Secrets in Vercel env only: SUPABASE_SERVICE_ROLE_KEY, PHONE_HASH_PEPPER, NTFY_TOPIC (long random), CRON_SECRET, email API key, GA4 API secret, age public key. Rotate quarterly and on any laptop loss. Never in Git (pre-commit secret scan).
 - [ ] Admin auth: Supabase magic link + TOTP; `lp.admins` holds one user id.
-- [ ] Backups: Supabase free tier has no self-serve PITR (**U**: check the plan page); PR-10 nightly encrypted dump; **restore test monthly** to a branch.
+- [ ] Backups: Supabase free tier has no self-serve PITR (**U**: check the plan page); PR-10 nightly encrypted dump (`.github/workflows/lp-backup.yml`, restore-checked every night); **restore test monthly** with `scripts/lp-backup/restore-drill.sh` (local throwaway Postgres by default, so $0).
 - [ ] Audit log: chain verifier daily; you review `audit_log` weekly (5 min: approvals, budget, redactions).
 - [ ] LLM rules: no raw PII in prompts to any LLM; AI jobs read `lp_ai_reader` views only; call audio and transcripts never leave your Mac.
 - [ ] Vendor / PII map: email provider (name, email), ntfy (grade + ZIP3 + need, no identity), Google Calendar (what the booker types), Twilio (phone, only if PR-18), GA4/Google Ads/Meta (click ids + event names only), Sunfire/FMO (on the recorded call), Vercel/Supabase (all, as processors).
