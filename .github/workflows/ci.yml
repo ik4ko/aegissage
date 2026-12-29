@@ -86,6 +86,16 @@ jobs:
       - name: Lead pipeline database tests
         run: npm run test:lp-db
 
+      # Lead machine PR-10: nightly backup script on a throwaway Postgres
+      # filled by the database tests: dump, restore check, age encryption,
+      # the restore drill (right key, wrong key, damaged file, artifact zip),
+      # audit chain identical after restore, refusal of the production
+      # project. A throwaway key; never touches Supabase.
+      - name: Backup and restore drill tests
+        run: |
+          command -v age-keygen >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null; }
+          npm run test:lp-backup
+
       # Lead machine PR-09: the pure parts of the acceptance run (test form
       # body, disclaimer and consent-box checks, ntfy match). No network.
       - name: Acceptance run logic tests
