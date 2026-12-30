@@ -177,3 +177,22 @@ When the log prints `STEP 7`, open the printed lead link on your phone, tap Call
    - Secrets → New: `LP_BACKUP_DB_URL` = the string from step 2.
    - Variables → New: `LP_BACKUP_AGE_RECIPIENT` = the `age1pq1...` public key; `LP_BACKUP_ENABLED` = `true`.
 4. Actions → "Nightly encrypted backup" → Run workflow. When it is green, download the artifact and run the drill once: `npm run backup:drill -- --file ~/Downloads/<artifact>.zip`.
+
+## PR-11: creative registry + linter
+
+- Linter `lib/lint.ts` (version `creative-lint-2026-12-29.1`, bump on any rule change). Rules L-01 to L-13 from spec §7, plus **L-14** (copy that asks people to switch plans cannot pass or go live from January 1 to March 31, the Dec 20 2026 decision) and **CHECKLIST** (the recording checklist, and captions of 7 words or fewer). A FAIL blocks approval. Notes (warnings) do not.
+  - L-09 accepts the disclaimer only word for word, with today's counts from `tpmoCountsByArea` in `lib/site.ts` (the same place pages read; no counts in the linter). Accepted: each counted area, the same counts "in Bergen County, NJ" for a place with no count of its own, and the version without counts (with a note that the counted one is the default). Text messages without it get a note only.
+  - Georgian and Russian assets cannot pass until the KA/RU disclaimer wording is approved (PR-19).
+  - Carrier names that are also ordinary words (Clover, Devoted, Horizon, Jefferson) count only when capitalised.
+- `/admin/assets` (agent with TOTP only): the list of creatives; **New creative**; one page per creative with every version, the check results in plain words, **Approve** (G1, plus G4 when an insurance company is named), **Mark live** (after you publish by hand, with where it runs), **Mark paused**, **Stopped for good / Retired**. "Check (saves nothing)" runs the linter without saving. Every save is a new version (`asset_id` = `{angle}-{hook}-{format}-{length}`, e.g. `A-LOCAL-H1-vid-45`); use `{asset_id}-v{n}` as the ad's `utm_content`.
+- CLI for script drafts before recording: `npm run lint:creative -- script.txt --draft` (lines starting `CAPTION:` are captions; text after `---END CARD---` is the end card). Exit 1 on any FAIL.
+- Migration `20261229000000_lp_creative_registry.sql` (**not applied anywhere**):
+  - `creative_assets` gets `content` (the checked text), `hook_id`, `format`, `length_code`, `created_at`, `created_by`, a form key. A version's text, lint result, language, type and carrier approval never change after insert; approval is set once; status moves only draft → retired, linted → approved → live ⇄ paused → killed → retired.
+  - Insert check for every writer: a new row starts as `draft` or `linted`, never approved. A "pass" must have no FAIL finding, and the database re-checks the CMS disclaimer sentences, SHIP, a free-text box, carrier names without approval and KA/RU itself (a forged pass is refused as `lint_mismatch`).
+  - `agent_save_asset`, `agent_approve_asset` (needs the sha256 of the text you were shown, the newest version, and carrier approval when named), `agent_set_asset_status` (refuses switch-plans copy going live Jan 1–Mar 31), `agent_assets`. Each writes `audit_log`. The old direct-update policy on `creative_assets` is dropped.
+  - Retention 6 years (marketing assets), never deleted.
+- Not in this PR: uploading the video or image file to storage (`assets/{asset_id}/v{n}/…` in spec §7) and the 24h/72h/7d metric pullback. The registry stores and checks the words; `storage_uri` points at the stored text.
+- Tests: `npm run test:lp-creative` (53 checks: every rule fails on its pattern, allowed wordings pass, form parser), `npm run test:lp-db` (new `test_creative.sql`: privileges, refusals, forged passes, immutability, status machine, G1/G4, MA window, audit; all earlier checks still pass).
+
+### One-time setup for PR-11
+Nothing beyond PR-03 (agent sign-in with TOTP).
