@@ -3,6 +3,7 @@ import 'server-only';
 import { Resend } from 'resend';
 import { advisor, site } from '@/lib/site';
 import { type LeadScore } from '@/lib/lead-score';
+import { sendLeadPush } from '@/lib/notify/push';
 import { describeQuizAnswers, QUIZ_QUESTION_IDS } from '@/lib/validations/quiz';
 import type { ContactPayload } from '@/lib/validations/contact';
 
@@ -18,6 +19,7 @@ import type { ContactPayload } from '@/lib/validations/contact';
  *   RESEND_API_KEY, NOTIFY_EMAIL_FROM, NOTIFY_EMAIL_TO   — email alert
  *   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN,
  *   TWILIO_FROM_NUMBER, NOTIFY_SMS_TO                    — SMS alert
+ *   NTFY_TOPIC                                           — phone push, masked
  */
 
 export type NotifyChannelResult = {
@@ -187,7 +189,24 @@ export async function sendContactAlert(
   const submittedAt = new Date().toISOString();
   const text = summarize(payload, { submittedAt, leadScore });
 
-  const results = await Promise.all([sendEmail(text, payload, leadScore), sendSms(payload)]);
+  const [push, ...results] = await Promise.all([
+    sendLeadPush({
+      score: leadScore,
+      zip: payload.zip,
+      preferredContact: payload.preferredContact,
+      source: payload.source,
+    }),
+    sendEmail(text, payload, leadScore),
+    sendSms(payload),
+  ]);
+
+  /*
+    Logged, not returned. The caller writes one notification_deliveries row per
+    returned result, and that table only accepts 'email' and 'sms'. A 'push'
+    row would make the whole insert fail and lose the email's record too.
+  */
+  if (push.status === 'failed') console.error(`[contact-alert] push failed: ${push.detail}`);
+  else console.info(`[contact-alert] push ${push.status}`);
 
   for (const result of results) {
     if (result.status === 'failed') {
