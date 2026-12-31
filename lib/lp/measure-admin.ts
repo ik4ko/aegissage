@@ -12,7 +12,7 @@ export type AgentMeasurement = {
 
 export const DESTINATION_LABEL: Record<string, string> = {
   ga4: 'Google Analytics',
-  google_offline: 'Google Ads (CSV upload)',
+  google_offline: 'Google Ads',
   meta_capi: 'Meta',
   report: 'Report',
 };

@@ -3,6 +3,10 @@
  * through /api/internal/measure).
  *
  *   1. GA4 drain     claim due rows → send → record (delivered / retry / invalid)
+ *   1b. Google Ads   PR-12: only when the agent turned automatic upload on
+ *                    (lp.offline_mode() = 'api') and the account is set up:
+ *                    sign in first, then claim → one request per conversion
+ *                    action → record (with Google's requestId)
  *   2. dead letters  one alert email per destination per day
  *   3. rules         lp.evaluate_rules() (runs itself only every 15 min);
  *                    an alert email for each rule that newly fired, once a day
@@ -14,6 +18,13 @@
  * Nothing here writes a budget or a campaign (G3).
  */
 import { buildGa4Request, readGa4Response, type Ga4Outcome, type Ga4Payload } from './ga4-mp';
+import {
+  buildIngestRequest,
+  readIngestResponse,
+  type DmOutcome,
+  type GoogleAdsConfig,
+  type OfflineClaim,
+} from './google-ads-dm';
 import { renderDailyReport, renderDeadAlert, renderRuleAlert, type DailyReport, type Email, type RuleResult } from './daily-report';
 
 export type OutboxClaim = { id: string; attempt: number; payload: Ga4Payload };
@@ -35,10 +46,20 @@ export type MeasureDeps = {
   claimReport: (force: boolean) => Promise<{ key: string; report: DailyReport } | null>;
   sendEmail: (msg: Email) => Promise<SendEmailResult>;
   log: (line: string) => void;
+  /** PR-12. Absent or null = account not set up: Google rows are not claimed (CSV stays the way). */
+  googleAds?: {
+    cfg: GoogleAdsConfig;
+    offlineMode: () => Promise<string>;
+    getToken: () => Promise<{ token: string } | { error: string }>;
+    claim: (limit: number) => Promise<OfflineClaim[]>;
+    record: (id: string, outcome: DmOutcome) => Promise<string>;
+    post: (url: string, body: string, token: string) => Promise<{ status: number; text: () => Promise<string> }>;
+  } | null;
 };
 
 export type MeasureSummary = {
   ga4: { configured: boolean; sent: number; retry: number; invalid: number };
+  google_ads: { configured: boolean; mode: string | null; sent: number; retry: number; invalid: number; error?: string };
   dead_alerts: number;
   rules: { ran: boolean; fired: number; alerts: number };
   report: 'sent' | 'failed' | 'skipped' | 'not_due';
@@ -58,6 +79,7 @@ async function recordEmail(deps: MeasureDeps, key: string, msg: Email): Promise<
 export async function runMeasure(deps: MeasureDeps, opts: { forceReport?: boolean } = {}): Promise<MeasureSummary> {
   const s: MeasureSummary = {
     ga4: { configured: Boolean(deps.ga4), sent: 0, retry: 0, invalid: 0 },
+    google_ads: { configured: Boolean(deps.googleAds), mode: null, sent: 0, retry: 0, invalid: 0 },
     dead_alerts: 0,
     rules: { ran: false, fired: 0, alerts: 0 },
     report: 'not_due',
@@ -95,6 +117,56 @@ export async function runMeasure(deps: MeasureDeps, opts: { forceReport?: boolea
         else s.ga4.invalid++;
       }
       if (rows.length < BATCH) break;
+    }
+  });
+
+  // 1b. Google Ads (PR-12). Nothing is claimed unless the mode is 'api' and
+  // sign-in works, so a setup problem leaves rows waiting, not dying.
+  await step('google_ads', async () => {
+    const g = deps.googleAds;
+    if (!g) return;
+    s.google_ads.mode = await g.offlineMode();
+    if (s.google_ads.mode !== 'api') return;
+    const tok = await g.getToken();
+    if ('error' in tok) {
+      s.google_ads.error = tok.error;
+      deps.log(`[measure] google_ads: ${tok.error}`);
+      return;
+    }
+    const record = async (id: string, out: DmOutcome) => {
+      await g.record(id, out);
+      if (out.outcome === 'delivered') s.google_ads.sent++;
+      else if (out.outcome === 'retry') s.google_ads.retry++;
+      else s.google_ads.invalid++;
+    };
+    const send = async (rows: OfflineClaim[], conversion: string): Promise<void> => {
+      const req = buildIngestRequest(rows, conversion, g.cfg);
+      if (!req) return;
+      for (const r of req.refused) await record(r.id, { outcome: 'invalid', error: `refused: ${r.reason}` });
+      if (req.included.length === 0) return;
+      let out: DmOutcome;
+      try {
+        out = await readIngestResponse(await g.post(req.url, req.body, tok.token));
+      } catch {
+        out = { outcome: 'retry', error: 'network error' };
+      }
+      // Google refuses the whole request for one bad row: find it by sending one by one.
+      if (out.outcome === 'invalid' && req.included.length > 1) {
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        for (const id of req.included) await send([byId.get(id)!], conversion);
+        return;
+      }
+      for (const id of req.included) await record(id, out);
+    };
+    for (let b = 0; b < 2; b++) {
+      const rows = await g.claim(100);
+      const groups = new Map<string, OfflineClaim[]>();
+      for (const r of rows) {
+        const k = String(r.payload?.conversion ?? '');
+        groups.set(k, [...(groups.get(k) ?? []), r]);
+      }
+      for (const [conversion, list] of groups) await send(list, conversion);
+      if (rows.length < 100) break;
     }
   });
 

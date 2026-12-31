@@ -1,7 +1,8 @@
 /**
  * Lead pipeline PR-08: Google Ads offline conversions as a CSV (spec §5,
- * "Daily CSV upload by hand"). PR-12 replaces the hand upload with the API
- * after the health/insurance policy check (A-7).
+ * "Daily CSV upload by hand"). PR-12 adds the automatic upload (Data Manager
+ * API, lib/lp/google-ads-dm.ts) after the policy check (A-7); this file stays
+ * the way until the agent turns that on, and the way back if it is off.
  *
  * GCLID-only: click id, conversion name, time, value, currency. No hashed
  * email or phone (no enhanced conversions). Test rows never get here: the

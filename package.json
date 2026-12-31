@@ -13,7 +13,7 @@
     "test:digest": "node scripts/test-digest.mjs",
     "test:math": "node scripts/test-medicare-math.mjs",
     "test:score": "node --experimental-strip-types scripts/test-lead-score.mjs",
-    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router && npm run test:lp-agent-forms && npm run test:lp-measure && npm run test:lp-acceptance && npm run test:lp-creative",
+    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router && npm run test:lp-agent-forms && npm run test:lp-measure && npm run test:lp-acceptance && npm run test:lp-creative && npm run test:lp-google-ads",
     "test:partners": "node --experimental-strip-types --no-warnings scripts/test-partner-request.mjs",
     "test:questions": "node --experimental-strip-types --no-warnings scripts/test-medicare-questions.mjs",
     "test:locations": "node --experimental-strip-types --no-warnings scripts/test-location-pages.mjs",
@@ -35,6 +35,7 @@
     "test:lp-acceptance": "node --experimental-strip-types --no-warnings scripts/test-lp-acceptance.mjs",
     "acceptance": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/e2e-synthetic.ts",
     "test:lp-creative": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-lp-creative.mjs",
+    "test:lp-google-ads": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-lp-google-ads.mjs",
     "lint:creative": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/lint-creative.ts"
   },
   "dependencies": {

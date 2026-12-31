@@ -196,6 +196,7 @@ Common envelope (all events):
 **Platform rules (E-01)**
 - GA4: no PII in params; the PII guard stays on. **V** (your existing guard; Google's no-PII policy is long-standing, U for wording).
 - Google Ads offline conversions: GCLID-only upload, **no enhanced conversions** (no hashed email/phone) until Google's health/insurance personalized-ads policy is checked for Medicare. **U.** Validate: read the Google Ads "Personalized advertising: health" and "Healthcare and medicines / insurance" pages before PR-12.
+  - **Checked Dec 30 2026 (A-7):** stays GCLID-only, permanently unless Google's rules change. PR-12 sends it through the Data Manager API (`events:ingest`), switched on by the agent at `/admin/conversions`.
 - Meta: health insurance is reported to fall under the **Financial Products and Services special ad category**, and Meta's health and wellness data restrictions can block Lead/Purchase optimization (**U, secondary source**: Media Logic / CustomerLabs, 2026). Before any CAPI: open Events Manager → Settings → Data restrictions on the aegissage.com dataset, record the category, and send only events the dataset accepts. No hashed contact data to Meta.
 - **REFUSED: renaming standard events to coded custom names so Meta can't tell they are leads** (a recommendation that circulates; Search Engine Land) — C-09 policy evasion. Substitute: accept the restriction, optimize Meta to allowed upper-funnel events, and judge Meta on Supabase `qualified_call` by campaign (UTM), not in-platform.
 
@@ -209,7 +210,7 @@ Common envelope (all events):
 |---|---|---|---|---|---|---|
 | Meta lead capture | **On-site form (landing page), not Lead Ads.** Reason: consent text hash, unchecked box, TPMO disclaimer and C-06 field control all live on our page; Lead Ads put PII in Meta first and the consent record would rest on Meta's form rendering. | — | n/a | — | $0 | — |
 | Meta CAPI | Server events from `event_outbox`, only after the dataset category check (§4) | System user token in Vercel env | n/a (outbound) | Generous (U) | $0 | `skipped_policy` |
-| Google Ads | Call assets with Google forwarding number on ads only; offline conversion import (GCLID) via API or scheduled CSV upload in UI | OAuth refresh token + developer token (basic access may take days, **A**) | n/a | — | $0 | Daily CSV upload by hand (2 min) |
+| Google Ads | Call assets with Google forwarding number on ads only; offline conversion import (GCLID) via the Data Manager API (PR-12) or CSV upload in UI | Service account (or OAuth refresh token) with the `datamanager` scope, added as a user of the Google Ads account; Google's setup guide names no developer token | n/a | — | $0 | Daily CSV upload by hand (2 min) |
 | Google Business Profile | Read calls/messages/reviews via Business Profile Performance API (U: access approval needed) or weekly manual entry | OAuth (contact@aegissage.com) | n/a | — | $0 | Weekly manual numbers in admin |
 | YouTube/TikTok/IG/FB/Nextdoor publishing | **Manual publish** after G1; the scheduler only reminds | — | — | — | $0 | — (APIs need app review/paid tools; not worth it at this volume) |
 | Call handling | See comparison below | | | | | |
@@ -376,7 +377,7 @@ ACTION           Pause A07-H1 (G1 toggle). No budget change.
 | 6 | PR-08 | Outbox → GA4 MP; Google offline CSV builder; rules table + evaluator; daily report | Measurement | Step 10–11 green; report email received |
 | 7 | PR-09 | `scripts/e2e-synthetic.ts` + `acceptance_test_passed_at`; runbook docs | **Spend gate** | All 12 steps green on preview, then G6 merge |
 
-**Weeks 2–4 hardening**: PR-10 nightly encrypted backup (pg_dump → age → GitHub Actions artifact, 30-day keep) + restore drill · PR-11 creative registry UI + linter · PR-12 Google Ads API offline upload (after policy check) · PR-13 Meta CAPI (after dataset category check) · PR-14 SEO generator + gate + sitemap noindex · PR-15 AI-visibility tables + Gemini runner · PR-16 retention sweeper + deletion request admin flow · PR-17 Book of Business import + nightly Sheet export · PR-18 Twilio bridge (only if T-05p fired) · PR-19 KA/RU consent + disclaimer versions (human-reviewed, G2) · PR-20 audit-log chain verifier job.
+**Weeks 2–4 hardening**: PR-10 nightly encrypted backup (pg_dump → age → GitHub Actions artifact, 30-day keep) + restore drill · PR-11 creative registry UI + linter · PR-12 Google Ads offline upload via the Data Manager API (policy check done Dec 30 2026; the Google Ads API upload is closed to new integrations since Jun 15 2026) · PR-13 Meta CAPI (after dataset category check) · PR-14 SEO generator + gate + sitemap noindex · PR-15 AI-visibility tables + Gemini runner · PR-16 retention sweeper + deletion request admin flow · PR-17 Book of Business import + nightly Sheet export · PR-18 Twilio bridge (only if T-05p fired) · PR-19 KA/RU consent + disclaimer versions (human-reviewed, G2) · PR-20 audit-log chain verifier job.
 
 Every PR: branch → preview deploy → acceptance listed above → you approve → merge (G6). Claude Code never runs `supabase db push` against production.
 
@@ -454,7 +455,7 @@ If any touch happened after suppression: stop all sends (disable router), insert
 | A-4 | Pinnacle/carrier SOA policy vs CMS 48-h removal | U | Email Pinnacle compliance |
 | A-5 | "No counts" disclaimer version for unrecounted areas | U | Pinnacle reply (open item) |
 | A-6 | Meta insurance = Financial Products SAC; dataset restriction level | U (secondary) | Events Manager → Data restrictions screenshot |
-| A-7 | Google health/insurance rules for enhanced conversions | U | Read Google Ads policy pages before PR-12 |
+| A-7 | Google health/insurance rules for enhanced conversions | CHECKED Dec 30 2026 | Customer data policies: health/medical information is a sensitive category, not allowed for enhanced conversions; personalized ads: Customer Match not supported for health. Insurance/Medicare not named either way, so treated as health. Decision: GCLID-only upload (PR-12), enhanced conversions and Customer Match stay off. New offline integrations must use the Data Manager API since Jun 15 2026, so PR-12 uses it, not the Google Ads API. |
 | A-8 | 10DLC timeline + fees | U | Twilio pricing page |
 | A-9 | Supabase free-tier limits, backups, encryption detail | U | Supabase pricing + security docs |
 | A-10 | Sunfire recording export + retention length | U | Ask Sunfire support |

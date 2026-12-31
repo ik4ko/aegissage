@@ -80,6 +80,11 @@ jobs:
       - name: Measurement tests
         run: npm run test:lp-measure
 
+      # Lead machine PR-12: Google Ads Data Manager requests (GCLID only),
+      # answers, sign-in, the tick's Google step (no network).
+      - name: Google Ads upload tests
+        run: npm run test:lp-google-ads
+
       # Every lp migration on a throwaway local Postgres (preinstalled on the
       # runner) + the SQL assertions (append-only, consent, intake, TPMO
       # mirror, router, Call tap, function privileges). Never touches Supabase.
