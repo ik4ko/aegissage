@@ -196,3 +196,35 @@ When the log prints `STEP 7`, open the printed lead link on your phone, tap Call
 
 ### One-time setup for PR-11
 Nothing beyond PR-03 (agent sign-in with TOTP).
+
+## PR-12: Google Ads offline conversions, sent by the website
+
+### Policy check (A-7), done Dec 30 2026
+- Google Ads **customer data policies** list "health or medical information" as a sensitive category; conversions in it cannot be used for **enhanced conversions** (hashed email/phone).
+- Google Ads **health in personalized advertising**: health is a sensitive interest category; **Customer Match** is not supported there.
+- Neither page names insurance or Medicare, so the safe reading is "treat it as health".
+- Decision: the upload stays **GCLID only** (click id, step, time, $0, our row id as the transaction id). No email, phone, ZIP or hashed identifier; no Customer Match; no consent flag is sent (we would be claiming something we do not record).
+- Google now requires **new** offline conversion integrations to use the **Data Manager API** (since June 15 2026); the old Google Ads API upload is only for existing allow-listed integrations. So this PR uses the Data Manager API (`POST https://datamanager.googleapis.com/v1/events:ingest`, scope `datamanager`).
+- Policy version string: `google-ads-gclid-only-2026-12-30`. Turning the upload on requires you to confirm it; if Google's rules change, the next policy check bumps the version and the switch must be confirmed again.
+
+### What it does
+- Migration `20261230000000_lp_google_ads_upload.sql` (**not applied anywhere**; G6). Ends with the PR-06 revoke + grants.
+  - `app_config.measurement.google_offline` gains `mode` (`csv` = the PR-08 hand upload, the default; `api` = the website sends), `max_age_days` 90, `policy_version`.
+  - `lp.agent_set_offline_mode(mode, policy_version)` (agent + TOTP, audited): `api` only with the exact current policy version and Google conversions enabled; `csv` any time.
+  - `outbox_claim('google_offline')` works only in `api` mode. Unlike GA4, a send that never reports back is **tried again**: the transaction id is the outbox row id, and Google keeps one conversion per id. Rows older than 90 days die with a plain reason (Google refuses them).
+  - `outbox_result` stores Google's `requestId` on the row (`provider_ref`), so any send can be traced in Google's request status.
+  - In `api` mode the CSV "I uploaded this file" confirm is refused (no double upload), and failed Google rows can be sent again (`agent_outbox_replay('google_offline')`).
+  - `lp.agent_offline_status()`: mode, counts, last send, last problem, last switch. No click ids.
+- Code: `lib/lp/google-ads-dm.ts` (pure: request per conversion action, allow-listed payload, answers, service-account JWT / OAuth refresh sign-in), `lib/lp/google-ads-run.ts` (env, sign-in, HTTP, connection check), the 5-minute tick (`lib/lp/measure.ts`) gains a Google step: only in `api` mode and only after sign-in works (a setup problem leaves rows waiting, never dying); one request per conversion action; if Google refuses a batch, rows are re-sent one by one so only the bad row dies. Test leads are never sent (they stay `skipped_policy`, acceptance step 10).
+- `/admin/conversions`: "Google Ads: automatic upload" (what is sent and why, **Check the connection** = a `validateOnly` request with a fictional click id that stores nothing, **Turn on automatic upload** with the policy tick box, **Turn it off**, **Send failed rows again**). The file section shows only while the upload is off.
+- Tests: `npm run test:lp-google-ads` (16 checks, in `npm test` and CI: GCLID-only body, refusals, answers, signed JWT, tick: csv mode / failed sign-in claim nothing, per-action batches, one-by-one on a 400, network retry). `npm run test:lp-db` now also runs `test_google_ads.sql` (privileges, policy gate, audit, claim/result, silent-send retry with the same id, backoff, dead on 400, 90 days, replay, back to csv, GA4 unchanged).
+- Cost: $0 expected. Google's setup guide asks for no billing account and no developer token. If Google Cloud asks for billing in setup step 2, stop there (the $0 software default) and tell Claude.
+
+### One-time setup for PR-12 (Erekle; only when Google Search ads start)
+Nothing to do now: Google Search ads wait for the health-insurance certification, so there are no gclids yet. When they start:
+1. Google Ads → Goals → Conversions → New → Import → "Conversions from clicks": the four actions named exactly `Lead`, `Qualified lead`, `Qualified call`, `Application submitted` (PR-08 step 3). Note each one's numeric id (open the action; it is in the page address, usually after `ctId=`).
+2. Google Cloud console (your own Google account; free): create a project → enable the **Data Manager API** → IAM → Service accounts → create one (e.g. `aegis-conversions`) → Keys → Add key → JSON. Keep the file in your password manager.
+   (If key creation is blocked by an organization policy, use the OAuth route instead: OAuth client "Desktop" + a refresh token with the `https://www.googleapis.com/auth/datamanager` scope; set the app to "In production", because refresh tokens of apps in "Testing" stop working after 7 days.)
+3. Google Ads → Admin → Access and security → add the service account's email (…@….iam.gserviceaccount.com) as a user with **Standard** access.
+4. Vercel → Environment Variables (Production and Preview): `GOOGLE_ADS_CUSTOMER_ID` (your 10-digit Google Ads id), `GOOGLE_ADS_CONVERSION_ACTIONS` = `{"lead_submitted":"<id>","lead_qualified":"<id>","qualified_call":"<id>","application_submitted":"<id>"}`, `GOOGLE_DM_SERVICE_ACCOUNT_JSON` = the key file's contents. (`GOOGLE_ADS_LOGIN_CUSTOMER_ID` only if you use a manager account.)
+5. `/admin/conversions` → **Check the connection**. When it passes, mark any downloaded file as uploaded, tick the box, **Turn on automatic upload**. From then on there is nothing to do by hand; failures show on the page and in the once-a-day "failed sends" email.

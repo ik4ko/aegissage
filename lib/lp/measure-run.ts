@@ -6,6 +6,8 @@ import { getServerSupabase } from '@/lib/supabase/server';
 import { GA4_DEFAULT_MEASUREMENT_ID, validApiSecret, validMeasurementId } from './ga4-mp';
 import { runMeasure, type DeadAlert, type MeasureSummary, type OutboxClaim, type RulesRun, type SendEmailResult } from './measure';
 import type { DailyReport, Email } from './daily-report';
+import type { DmOutcome, OfflineClaim } from './google-ads-dm';
+import { googleAccessToken, googleAdsReadiness, postIngest } from './google-ads-run';
 
 /**
  * Wires lib/lp/measure.ts to Supabase (service role, lp functions only),
@@ -16,6 +18,9 @@ import type { DailyReport, Email } from './daily-report';
  *                         streams → web → Measurement Protocol API secrets).
  *                         Unset = GA4 rows wait in the outbox (up to 72 h).
  *   GA4_MEASUREMENT_ID    optional; default is the site's own G- id.
+ *   GOOGLE_ADS_* / GOOGLE_DM_*  PR-12 automatic Google Ads upload (see
+ *                         lib/lp/google-ads-run.ts). Used only while the
+ *                         agent has it switched on (lp.offline_mode() = 'api').
  *   RESEND_API_KEY, NOTIFY_EMAIL_FROM: report + alerts, sent to advisor.email
  *   (contact@aegissage.com). They carry counts only.
  */
@@ -52,9 +57,34 @@ export async function runMeasurement(opts: { forceReport?: boolean } = {}): Prom
     return r.data;
   };
 
+  const gads = googleAdsReadiness();
+
   return runMeasure(
     {
       ga4: ga4Config(),
+      googleAds: gads.ready
+        ? {
+            cfg: gads.cfg,
+            offlineMode: async () => String(must('offline_mode', await lp().rpc('offline_mode')) ?? 'csv'),
+            getToken: () => googleAccessToken(),
+            claim: async (limit) =>
+              (must('outbox_claim', await lp().rpc('outbox_claim', { p_destination: 'google_offline', p_limit: limit })) ??
+                []) as OfflineClaim[],
+            record: async (id: string, out: DmOutcome) =>
+              String(
+                must(
+                  'outbox_result',
+                  await lp().rpc('outbox_result', {
+                    p_id: id,
+                    p_outcome: out.outcome,
+                    p_error: 'error' in out ? out.error : null,
+                    p_ref: out.ref ?? null,
+                  }),
+                ),
+              ),
+            post: postIngest,
+          }
+        : null,
       emailReady: Boolean(process.env.RESEND_API_KEY),
       claimGa4: async (limit) =>
         (must('outbox_claim', await lp().rpc('outbox_claim', { p_destination: 'ga4', p_limit: limit })) ?? []) as OutboxClaim[],

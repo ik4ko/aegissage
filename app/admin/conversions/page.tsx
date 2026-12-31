@@ -4,21 +4,40 @@ import { fmtEt } from '@/lib/lp/admin-labels';
 import { DESTINATION_LABEL, STATUS_LABEL, type AgentMeasurement } from '@/lib/lp/measure-admin';
 import { ga4Config } from '@/lib/lp/measure-run';
 import { OFFLINE_CONVERSION_NAMES, buildOfflineCsv, nyTime } from '@/lib/lp/offline-csv';
-import { markOfflineUploaded, replayGa4 } from './actions';
+import { googleAdsReadiness } from '@/lib/lp/google-ads-run';
+import { checkGoogleAds, markOfflineUploaded, replayGa4, replayGoogle, setOfflineMode } from './actions';
 
 export const dynamic = 'force-dynamic';
 
 const ERRORS: Record<string, string> = {
   unticked: 'Tick the box to confirm you uploaded the file in Google Ads.',
   failed: 'That did not go through. Nothing was changed.',
+  policy: 'Tick the box to confirm you read the note about what is sent to Google.',
+  notready: 'The Google Ads account is not set up on the website yet (see the list below). Nothing was changed.',
+};
+
+type OfflineStatus = {
+  mode: 'csv' | 'api';
+  enabled: boolean;
+  policy_version: string | null;
+  max_age_days: number;
+  counts: Record<string, number>;
+  last_sent: { at: string; ref: string } | null;
+  last_error: string | null;
+  last_change: { at: string; detail: { from: string; to: string; by?: string } } | null;
 };
 
 /**
  * Where measurement copies go (spec §4): Google Analytics (sent by the
- * server), Google Ads (a CSV you upload by hand until PR-12), and the daily
+ * server), Google Ads (a CSV you upload by hand, or the PR-12 automatic
+ * upload once you turn it on), and the daily
  * report. Counts and click ids only; no names, phones or emails here.
  */
-export default async function Conversions({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string; n?: string }> }) {
+export default async function Conversions({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; e?: string; n?: string; check?: string; why?: string }>;
+}) {
   const { supabase } = await requireAdmin();
   const sp = await searchParams;
   const { data, error } = await supabase.schema('lp').rpc('agent_measurement');
@@ -26,6 +45,9 @@ export default async function Conversions({ searchParams }: { searchParams: Prom
   const { included, skipped } = buildOfflineCsv(m?.offline_pending ?? []);
   const deadGa4 = m?.dead.find((d) => d.destination === 'ga4');
   const ga4Ready = Boolean(ga4Config());
+  const st = ((await supabase.schema('lp').rpc('agent_offline_status')).data ?? null) as OfflineStatus | null;
+  const gads = googleAdsReadiness();
+  const apiMode = st?.mode === 'api';
 
   return (
     <div className="space-y-8">
@@ -36,6 +58,11 @@ export default async function Conversions({ searchParams }: { searchParams: Prom
 
       {sp.ok === 'marked' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Marked {sp.n} rows as uploaded.</p> : null}
       {sp.ok === 'replayed' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">{sp.n} Google Analytics sends will be tried again within 5 minutes.</p> : null}
+      {sp.ok === 'replayed-google' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">{sp.n} Google Ads rows will be tried again within 5 minutes.</p> : null}
+      {sp.ok === 'mode-api' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Automatic Google Ads upload is on. Rows go out within 5 minutes.</p> : null}
+      {sp.ok === 'mode-csv' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Back to the file upload. The website sends nothing to Google Ads.</p> : null}
+      {sp.check === 'ok' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Connection check passed for all four conversions. Nothing was stored in Google Ads.</p> : null}
+      {sp.check === 'fail' ? <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">Connection check did not pass: {sp.why ?? 'unknown'}. Nothing was stored.</p> : null}
       {sp.e ? <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">{ERRORS[sp.e] ?? ERRORS.failed}</p> : null}
       {error || !m ? <p role="alert">Could not load: {error?.message ?? 'no data'}</p> : null}
 
@@ -70,7 +97,78 @@ export default async function Conversions({ searchParams }: { searchParams: Prom
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold">Google Ads upload</h2>
+            <h2 className="text-2xl font-semibold">Google Ads: automatic upload</h2>
+            <p>
+              Now: <strong>{apiMode ? 'on (the website sends the rows)' : 'off (you upload the file below)'}</strong>.
+              {st?.last_change ? ` Last changed ${fmtEt(st.last_change.at)}${st.last_change.detail.by ? ` by ${st.last_change.detail.by}` : ''}.` : ''}
+            </p>
+            {st ? (
+              <p>
+                Rows: {Object.entries(st.counts).map(([k, n]) => `${n} ${STATUS_LABEL[k] ?? k}`).join(', ') || 'none yet'}.
+                {st.last_sent ? ` Last sent ${fmtEt(st.last_sent.at)} (Google request ${st.last_sent.ref}).` : ''}
+                {st.last_error ? ` Last problem: ${st.last_error}.` : ''}
+              </p>
+            ) : null}
+            <div className="rounded-lg border border-ink/20 bg-white p-4 space-y-2">
+              <p className="font-semibold">What is sent to Google (policy check of December 30, 2026)</p>
+              <p>
+                Only the Google click id, which step was reached (for example “Qualified call”), the time, and a value of $0.
+                Never a name, phone, email, ZIP code or anything about health, and nothing scrambled (“hashed”) either.
+              </p>
+              <p>
+                Why: Google&apos;s customer data rules treat health information as sensitive and do not allow it for “enhanced
+                conversions”, and its personalized-ads rules do not allow customer lists for health. The click id alone is
+                allowed. Test leads are never sent. Conversions older than {st?.max_age_days ?? 90} days are not sent (Google
+                refuses them).
+              </p>
+            </div>
+            {gads.ready ? (
+              <form action={checkGoogleAds}>
+                <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                  Check the connection (stores nothing)
+                </button>
+              </form>
+            ) : (
+              <p>
+                Not set up on the website yet. Missing in Vercel: {gads.missing.join(', ')}. Steps: docs/lead-machine/README.md,
+                PR-12.
+              </p>
+            )}
+            {apiMode && (st?.counts.dead ?? 0) > 0 ? (
+              <form action={replayGoogle}>
+                <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                  Send the {st?.counts.dead} failed Google Ads rows again
+                </button>
+              </form>
+            ) : null}
+            {apiMode ? (
+              <form action={setOfflineMode}>
+                <input type="hidden" name="mode" value="csv" />
+                <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                  Turn it off (back to the file)
+                </button>
+              </form>
+            ) : gads.ready && st?.enabled ? (
+              <form action={setOfflineMode} className="space-y-4">
+                <input type="hidden" name="mode" value="api" />
+                <input type="hidden" name="policy_version" value={st.policy_version ?? ''} />
+                <p>
+                  If you downloaded a file below and uploaded it, mark it as uploaded first, so nothing is counted twice.
+                </p>
+                <label className="flex min-h-12 items-start gap-3">
+                  <input type="checkbox" name="policy" required className="mt-1 size-6 shrink-0" />
+                  <span>I read what is sent to Google and want the website to send it.</span>
+                </label>
+                <button type="submit" className="min-h-12 rounded-lg bg-ink px-6 font-semibold text-cream">
+                  Turn on automatic upload
+                </button>
+              </form>
+            ) : null}
+          </section>
+
+          {apiMode ? null : (
+          <section className="space-y-4">
+            <h2 className="text-2xl font-semibold">Google Ads upload (file)</h2>
             <p>
               Only leads that came from a Google ad click are listed. The file holds the click id, the step reached and the
               time, nothing about the person. The names in Google Ads must be exactly:{' '}
@@ -110,6 +208,7 @@ export default async function Conversions({ searchParams }: { searchParams: Prom
               </>
             )}
           </section>
+          )}
 
           {deadGa4 ? (
             <section className="space-y-3">
