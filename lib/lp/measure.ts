@@ -7,6 +7,9 @@
  *                    (lp.offline_mode() = 'api') and the account is set up:
  *                    sign in first, then claim → one request per conversion
  *                    action → record (with Google's requestId)
+ *   1c. Meta        PR-13: only while lp.meta_capi_on() (dataset check on
+ *                    file, agent turned it on) and the dataset is set up:
+ *                    claim → one request → record (with Meta's fbtrace_id)
  *   2. dead letters  one alert email per destination per day
  *   3. rules         lp.evaluate_rules() (runs itself only every 15 min);
  *                    an alert email for each rule that newly fired, once a day
@@ -25,6 +28,7 @@ import {
   type GoogleAdsConfig,
   type OfflineClaim,
 } from './google-ads-dm';
+import { buildEventsRequest, readEventsResponse, type MetaClaim, type MetaConfig, type MetaOutcome } from './meta-capi';
 import { renderDailyReport, renderDeadAlert, renderRuleAlert, type DailyReport, type Email, type RuleResult } from './daily-report';
 
 export type OutboxClaim = { id: string; attempt: number; payload: Ga4Payload };
@@ -55,11 +59,21 @@ export type MeasureDeps = {
     record: (id: string, outcome: DmOutcome) => Promise<string>;
     post: (url: string, body: string, token: string) => Promise<{ status: number; text: () => Promise<string> }>;
   } | null;
+  /** PR-13. Absent or null = dataset not set up: Meta rows are not claimed. */
+  meta?: {
+    cfg: MetaConfig;
+    testEventCode: string | null;
+    isOn: () => Promise<boolean>;
+    claim: (limit: number) => Promise<MetaClaim[]>;
+    record: (id: string, outcome: MetaOutcome) => Promise<string>;
+    post: (url: string, body: string) => Promise<{ status: number; text: () => Promise<string> }>;
+  } | null;
 };
 
 export type MeasureSummary = {
   ga4: { configured: boolean; sent: number; retry: number; invalid: number };
   google_ads: { configured: boolean; mode: string | null; sent: number; retry: number; invalid: number; error?: string };
+  meta: { configured: boolean; on: boolean; sent: number; retry: number; invalid: number };
   dead_alerts: number;
   rules: { ran: boolean; fired: number; alerts: number };
   report: 'sent' | 'failed' | 'skipped' | 'not_due';
@@ -80,6 +94,7 @@ export async function runMeasure(deps: MeasureDeps, opts: { forceReport?: boolea
   const s: MeasureSummary = {
     ga4: { configured: Boolean(deps.ga4), sent: 0, retry: 0, invalid: 0 },
     google_ads: { configured: Boolean(deps.googleAds), mode: null, sent: 0, retry: 0, invalid: 0 },
+    meta: { configured: Boolean(deps.meta), on: false, sent: 0, retry: 0, invalid: 0 },
     dead_alerts: 0,
     rules: { ran: false, fired: 0, alerts: 0 },
     report: 'not_due',
@@ -166,6 +181,44 @@ export async function runMeasure(deps: MeasureDeps, opts: { forceReport?: boolea
         groups.set(k, [...(groups.get(k) ?? []), r]);
       }
       for (const [conversion, list] of groups) await send(list, conversion);
+      if (rows.length < 100) break;
+    }
+  });
+
+  // 1c. Meta (PR-13). Nothing is claimed unless the database says sending
+  // is on (dataset check on file) and the dataset is set up.
+  await step('meta', async () => {
+    const mt = deps.meta;
+    if (!mt) return;
+    s.meta.on = await mt.isOn();
+    if (!s.meta.on) return;
+    const record = async (id: string, out: MetaOutcome) => {
+      await mt.record(id, out);
+      if (out.outcome === 'delivered') s.meta.sent++;
+      else if (out.outcome === 'retry') s.meta.retry++;
+      else s.meta.invalid++;
+    };
+    const send = async (rows: MetaClaim[]): Promise<void> => {
+      const req = buildEventsRequest(rows, mt.cfg, { testEventCode: mt.testEventCode });
+      for (const r of req.refused) await record(r.id, { outcome: 'invalid', error: `refused: ${r.reason}` });
+      if (req.included.length === 0) return;
+      let out: MetaOutcome;
+      try {
+        out = await readEventsResponse(await mt.post(req.url, req.body), req.included.length);
+      } catch {
+        out = { outcome: 'retry', error: 'network error' };
+      }
+      // Meta refuses the whole request for one bad event: find it by sending one by one.
+      if (out.outcome === 'invalid' && req.included.length > 1) {
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        for (const id of req.included) await send([byId.get(id)!]);
+        return;
+      }
+      for (const id of req.included) await record(id, out);
+    };
+    for (let b = 0; b < 2; b++) {
+      const rows = await mt.claim(100);
+      if (rows.length) await send(rows);
       if (rows.length < 100) break;
     }
   });

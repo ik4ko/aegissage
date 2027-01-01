@@ -8,6 +8,8 @@ import { runMeasure, type DeadAlert, type MeasureSummary, type OutboxClaim, type
 import type { DailyReport, Email } from './daily-report';
 import type { DmOutcome, OfflineClaim } from './google-ads-dm';
 import { googleAccessToken, googleAdsReadiness, postIngest } from './google-ads-run';
+import type { MetaClaim, MetaOutcome } from './meta-capi';
+import { metaReadiness, metaTestEventCode, postMetaEvents } from './meta-capi-run';
 
 /**
  * Wires lib/lp/measure.ts to Supabase (service role, lp functions only),
@@ -21,6 +23,8 @@ import { googleAccessToken, googleAdsReadiness, postIngest } from './google-ads-
  *   GOOGLE_ADS_* / GOOGLE_DM_*  PR-12 automatic Google Ads upload (see
  *                         lib/lp/google-ads-run.ts). Used only while the
  *                         agent has it switched on (lp.offline_mode() = 'api').
+ *   META_*               PR-13 Meta Conversions API (see lib/lp/meta-capi-run.ts).
+ *                         Used only while lp.meta_capi_on() (dataset check on file).
  *   RESEND_API_KEY, NOTIFY_EMAIL_FROM: report + alerts, sent to advisor.email
  *   (contact@aegissage.com). They carry counts only.
  */
@@ -58,6 +62,7 @@ export async function runMeasurement(opts: { forceReport?: boolean } = {}): Prom
   };
 
   const gads = googleAdsReadiness();
+  const meta = metaReadiness();
 
   return runMeasure(
     {
@@ -83,6 +88,29 @@ export async function runMeasurement(opts: { forceReport?: boolean } = {}): Prom
                 ),
               ),
             post: postIngest,
+          }
+        : null,
+      meta: meta.ready
+        ? {
+            cfg: meta.cfg,
+            testEventCode: metaTestEventCode(),
+            isOn: async () => Boolean(must('meta_capi_on', await lp().rpc('meta_capi_on'))),
+            claim: async (limit) =>
+              (must('outbox_claim', await lp().rpc('outbox_claim', { p_destination: 'meta_capi', p_limit: limit })) ??
+                []) as MetaClaim[],
+            record: async (id: string, out: MetaOutcome) =>
+              String(
+                must(
+                  'outbox_result',
+                  await lp().rpc('outbox_result', {
+                    p_id: id,
+                    p_outcome: out.outcome,
+                    p_error: 'error' in out ? out.error : null,
+                    p_ref: out.ref ?? null,
+                  }),
+                ),
+              ),
+            post: postMetaEvents,
           }
         : null,
       emailReady: Boolean(process.env.RESEND_API_KEY),

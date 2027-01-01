@@ -5,7 +5,18 @@ import { DESTINATION_LABEL, STATUS_LABEL, type AgentMeasurement } from '@/lib/lp
 import { ga4Config } from '@/lib/lp/measure-run';
 import { OFFLINE_CONVERSION_NAMES, buildOfflineCsv, nyTime } from '@/lib/lp/offline-csv';
 import { googleAdsReadiness } from '@/lib/lp/google-ads-run';
-import { checkGoogleAds, markOfflineUploaded, replayGa4, replayGoogle, setOfflineMode } from './actions';
+import { metaReadiness, metaTestEventCode } from '@/lib/lp/meta-capi-run';
+import {
+  checkGoogleAds,
+  checkMeta,
+  markOfflineUploaded,
+  recordMetaCheck,
+  replayGa4,
+  replayGoogle,
+  replayMeta,
+  setMetaCapi,
+  setOfflineMode,
+} from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +25,41 @@ const ERRORS: Record<string, string> = {
   failed: 'That did not go through. Nothing was changed.',
   policy: 'Tick the box to confirm you read the note about what is sent to Google.',
   notready: 'The Google Ads account is not set up on the website yet (see the list below). Nothing was changed.',
+  metacheck: 'Pick one answer for each of the three questions about the Meta dataset. Nothing was changed.',
+  metanotready: 'The Meta dataset is not set up on the website yet (see the list below). Nothing was changed.',
+  metaon: 'Meta sending was not turned on: record a current dataset check that accepts the event first. Nothing was changed.',
+};
+
+const META_CATEGORY_LABEL: Record<string, string> = {
+  none_shown: 'no category shown',
+  financial_products_services: 'Financial products and services',
+  health_wellness: 'Health and wellness',
+  other: 'another category',
+};
+const META_RESTRICTION_LABEL: Record<string, string> = {
+  none: 'no restriction',
+  limited: 'some data or events limited',
+  blocked: 'events blocked',
+};
+
+type MetaStatus = {
+  on: boolean;
+  enabled: boolean;
+  check_version: string;
+  check_max_age_days: number;
+  max_age_hours: number;
+  check_usable: boolean;
+  dataset_check: {
+    category: string;
+    restriction: string;
+    qualified_call_accepted: boolean;
+    check_version: string;
+    recorded_at: string;
+    by: string | null;
+  } | null;
+  counts: Record<string, number>;
+  last_sent: { at: string; ref: string | null } | null;
+  last_error: string | null;
 };
 
 type OfflineStatus = {
@@ -36,7 +82,7 @@ type OfflineStatus = {
 export default async function Conversions({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; e?: string; n?: string; check?: string; why?: string }>;
+  searchParams: Promise<{ ok?: string; e?: string; n?: string; check?: string; mcheck?: string; why?: string }>;
 }) {
   const { supabase } = await requireAdmin();
   const sp = await searchParams;
@@ -48,6 +94,11 @@ export default async function Conversions({
   const st = ((await supabase.schema('lp').rpc('agent_offline_status')).data ?? null) as OfflineStatus | null;
   const gads = googleAdsReadiness();
   const apiMode = st?.mode === 'api';
+  const mst = ((await supabase.schema('lp').rpc('agent_meta_status')).data ?? null) as MetaStatus | null;
+  const meta = metaReadiness();
+  const metaTest = metaTestEventCode();
+  const chk = mst?.dataset_check ?? null;
+  const chkUsable = Boolean(mst?.check_usable);
 
   return (
     <div className="space-y-8">
@@ -63,6 +114,13 @@ export default async function Conversions({
       {sp.ok === 'mode-csv' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Back to the file upload. The website sends nothing to Google Ads.</p> : null}
       {sp.check === 'ok' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Connection check passed for all four conversions. Nothing was stored in Google Ads.</p> : null}
       {sp.check === 'fail' ? <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">Connection check did not pass: {sp.why ?? 'unknown'}. Nothing was stored.</p> : null}
+      {sp.ok === 'meta-check' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Meta dataset check saved.</p> : null}
+      {sp.ok === 'meta-check-off' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Meta dataset check saved. It does not accept the event, so sending to Meta is now off.</p> : null}
+      {sp.ok === 'meta-on' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Sending to Meta is on. New qualified calls from Meta ad clicks go out within 5 minutes.</p> : null}
+      {sp.ok === 'meta-off' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Sending to Meta is off. The website sends nothing to Meta.</p> : null}
+      {sp.ok === 'replayed-meta' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">{sp.n} Meta rows will be tried again within 5 minutes.</p> : null}
+      {sp.mcheck === 'ok' ? <p role="status" className="rounded-lg bg-white p-4 font-semibold">Meta connection check passed. No event was sent.</p> : null}
+      {sp.mcheck === 'fail' ? <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">Meta connection check did not pass: {sp.why ?? 'unknown'}. No event was sent.</p> : null}
       {sp.e ? <p role="alert" className="rounded-lg bg-white p-4 font-semibold text-ember-deep">{ERRORS[sp.e] ?? ERRORS.failed}</p> : null}
       {error || !m ? <p role="alert">Could not load: {error?.message ?? 'no data'}</p> : null}
 
@@ -164,6 +222,126 @@ export default async function Conversions({
                 </button>
               </form>
             ) : null}
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-2xl font-semibold">Meta: qualified calls from Meta ads</h2>
+            <p>
+              Now: <strong>{mst?.on ? 'on (the website sends them)' : 'off (nothing goes to Meta)'}</strong>.
+              {mst ? ` Rows: ${Object.entries(mst.counts).map(([k, n]) => `${n} ${STATUS_LABEL[k] ?? k}`).join(', ') || 'none yet'}.` : ''}
+              {mst?.last_sent ? ` Last sent ${fmtEt(mst.last_sent.at)}.` : ''}
+              {mst?.last_error ? ` Last problem: ${mst.last_error}.` : ''}
+            </p>
+            <div className="rounded-lg border border-ink/20 bg-white p-4 space-y-2">
+              <p className="font-semibold">What is sent to Meta</p>
+              <p>
+                Only for people who came from a Meta ad click: the click id, the words “qualified_call”, and the time. Never a
+                name, phone, email, ZIP code, anything about health, and nothing scrambled (“hashed”) either. Leads, Scope of
+                Appointment and applications are not sent. Test leads are never sent. Calls older than 7 days are not sent
+                (Meta refuses them).
+              </p>
+              <p>
+                Meta may treat Medicare insurance as a restricted category and limit what it accepts. So first look at what Meta
+                says about the aegissage.com dataset and record it here. If Meta blocks the event, nothing is sent. The event
+                name is never changed to hide what it is.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-semibold">1. The dataset check</h3>
+              <p>
+                {chk
+                  ? `Last check ${fmtEt(chk.recorded_at)}${chk.by ? ` by ${chk.by}` : ''}: ${META_CATEGORY_LABEL[chk.category] ?? chk.category}, ${META_RESTRICTION_LABEL[chk.restriction] ?? chk.restriction}, qualified_call ${chk.qualified_call_accepted ? 'accepted' : 'not accepted'}.${chkUsable ? '' : ' This check does not allow sending (blocked, not accepted, or older than ' + (mst?.check_max_age_days ?? 90) + ' days).'}`
+                  : 'No check recorded yet.'}
+              </p>
+              <p>
+                In Meta: Events Manager → the aegissage.com dataset → Settings. Look for any notice about a restricted category
+                or limited data, and whether the custom event “qualified_call” is allowed. Then answer:
+              </p>
+              <form action={recordMetaCheck} className="space-y-4">
+                <fieldset className="space-y-2">
+                  <legend className="font-semibold">Which category does Meta show?</legend>
+                  {Object.entries(META_CATEGORY_LABEL).map(([v, label]) => (
+                    <label key={v} className="flex min-h-12 items-center gap-3">
+                      <input type="radio" name="category" value={v} required className="size-6 shrink-0" />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <fieldset className="space-y-2">
+                  <legend className="font-semibold">What does it say about restrictions?</legend>
+                  {Object.entries(META_RESTRICTION_LABEL).map(([v, label]) => (
+                    <label key={v} className="flex min-h-12 items-center gap-3">
+                      <input type="radio" name="restriction" value={v} required className="size-6 shrink-0" />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <fieldset className="space-y-2">
+                  <legend className="font-semibold">Does Meta accept the custom event “qualified_call”?</legend>
+                  {[['yes', 'Yes'], ['no', 'No, or not sure']].map(([v, label]) => (
+                    <label key={v} className="flex min-h-12 items-center gap-3">
+                      <input type="radio" name="accepted" value={v} required className="size-6 shrink-0" />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                  Save the check
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-semibold">2. Sending</h3>
+              {meta.ready ? (
+                <form action={checkMeta}>
+                  <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                    Check the connection (sends no event)
+                  </button>
+                </form>
+              ) : (
+                <p>
+                  Not set up on the website yet. Missing in Vercel: {meta.missing.join(', ')}. Steps: docs/lead-machine/README.md,
+                  PR-13.
+                </p>
+              )}
+              {metaTest ? (
+                <p>
+                  Test mode: META_TEST_EVENT_CODE is set, so every event goes to Events Manager → Test events only and is not
+                  counted. Remove it in Vercel when the test is done.
+                </p>
+              ) : null}
+              {mst?.on && (mst.counts.dead ?? 0) > 0 ? (
+                <form action={replayMeta}>
+                  <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                    Send the {mst.counts.dead} failed Meta rows again
+                  </button>
+                </form>
+              ) : null}
+              {mst?.enabled ? (
+                <form action={setMetaCapi}>
+                  <input type="hidden" name="on" value="false" />
+                  <button type="submit" className="min-h-12 rounded-lg border border-ink/30 px-5 font-semibold">
+                    Turn sending to Meta off
+                  </button>
+                </form>
+              ) : meta.ready && chkUsable ? (
+                <form action={setMetaCapi} className="space-y-4">
+                  <input type="hidden" name="on" value="true" />
+                  <input type="hidden" name="check_version" value={mst?.check_version ?? ''} />
+                  <label className="flex min-h-12 items-start gap-3">
+                    <input type="checkbox" name="policy" required className="mt-1 size-6 shrink-0" />
+                    <span>I read what is sent to Meta and want the website to send it.</span>
+                  </label>
+                  <button type="submit" className="min-h-12 rounded-lg bg-ink px-6 font-semibold text-cream">
+                    Turn sending to Meta on
+                  </button>
+                </form>
+              ) : (
+                <p>Sending can be turned on once the website is set up and a current check allows the event.</p>
+              )}
+            </div>
           </section>
 
           {apiMode ? null : (
