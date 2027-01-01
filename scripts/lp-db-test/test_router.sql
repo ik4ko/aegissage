@@ -256,14 +256,15 @@ select t.ok((select coalesce(string_agg(p.oid::regprocedure::text || ' → ' || 
                           'agent_log_call','agent_log_soa','agent_log_enrollment','agent_lead_records',
                           'agent_measurement','agent_offline_mark_uploaded','agent_outbox_replay',
                           'agent_save_asset','agent_approve_asset','agent_set_asset_status','agent_assets',
-                          'agent_offline_status','agent_set_offline_mode'))
+                          'agent_offline_status','agent_set_offline_mode',
+                          'agent_meta_status','agent_meta_record_check','agent_set_meta_capi'))
                and not (r0.rolname = 'service_role' and p.proname in
                          ('intake_lead','log_agent_alert','sync_tpmo_config','tpmo_disclaimer_en',
                           'router_due','router_claim','router_record','router_expire_claims',
                           'outbox_claim','outbox_result','outbox_dead_alerts','evaluate_rules',
                           'report_claim','job_claim','job_record',
                           'acceptance_begin','acceptance_check','acceptance_quiet_hours','acceptance_suppress',
-                          'acceptance_append_only_probe','acceptance_finish','offline_mode'))),
+                          'acceptance_append_only_probe','acceptance_finish','offline_mode','meta_capi_on'))),
   'every lp function is closed except the explicit API list');
 
 select t.ok(true, 'ALL LP ROUTER TESTS PASSED');

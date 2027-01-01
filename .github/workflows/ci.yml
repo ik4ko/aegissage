@@ -85,6 +85,11 @@ jobs:
       - name: Google Ads upload tests
         run: npm run test:lp-google-ads
 
+      # Lead machine PR-13: Meta Conversions API requests (fbc only,
+      # phone_call), answers, the tick's Meta step (no network).
+      - name: Meta Conversions API tests
+        run: npm run test:lp-meta-capi
+
       # Every lp migration on a throwaway local Postgres (preinstalled on the
       # runner) + the SQL assertions (append-only, consent, intake, TPMO
       # mirror, router, Call tap, function privileges). Never touches Supabase.

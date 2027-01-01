@@ -65,3 +65,60 @@ export async function replayGoogle(): Promise<void> {
   const { data, error } = await supabase.schema('lp').rpc('agent_outbox_replay', { p_destination: 'google_offline' });
   redirect(`/admin/conversions?${error ? 'e=failed' : `ok=replayed-google&n=${Number(data ?? 0)}`}`);
 }
+
+const META_CATEGORY = new Set(['none_shown', 'financial_products_services', 'health_wellness', 'other']);
+const META_RESTRICTION = new Set(['none', 'limited', 'blocked']);
+const META_NOTE = /^meta-capi-fbc-only-[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+
+/**
+ * PR-13: record what Events Manager shows for the aegissage.com dataset
+ * (fixed choices only). A check that blocks the event turns sending off.
+ */
+export async function recordMetaCheck(formData: FormData): Promise<void> {
+  const { supabase } = await requireAdmin();
+  const category = String(formData.get('category') ?? '');
+  const restriction = String(formData.get('restriction') ?? '');
+  const accepted = String(formData.get('accepted') ?? '');
+  if (!META_CATEGORY.has(category) || !META_RESTRICTION.has(restriction) || (accepted !== 'yes' && accepted !== 'no')) {
+    redirect('/admin/conversions?e=metacheck');
+  }
+  const { data, error } = await supabase.schema('lp').rpc('agent_meta_record_check', {
+    p_category: category,
+    p_restriction: restriction,
+    p_qualified_call_accepted: accepted === 'yes',
+  });
+  const off = (data as { turned_off?: boolean } | null)?.turned_off;
+  redirect(`/admin/conversions?${error ? 'e=failed' : off ? 'ok=meta-check-off' : 'ok=meta-check'}`);
+}
+
+/** PR-13: turn Meta sending on (needs a usable check + the note ticked) or off. Audited in the database. */
+export async function setMetaCapi(formData: FormData): Promise<void> {
+  const { supabase } = await requireAdmin();
+  const on = formData.get('on') === 'true';
+  let note: string | null = null;
+  if (on) {
+    if (formData.get('policy') !== 'on') redirect('/admin/conversions?e=policy');
+    note = String(formData.get('check_version') ?? '');
+    if (!META_NOTE.test(note)) redirect('/admin/conversions?e=failed');
+    const { metaReadiness } = await import('@/lib/lp/meta-capi-run');
+    if (!metaReadiness().ready) redirect('/admin/conversions?e=metanotready');
+  }
+  const { error } = await supabase.schema('lp').rpc('agent_set_meta_capi', { p_on: on, p_check_version: note });
+  redirect(`/admin/conversions?${error ? 'e=metaon' : `ok=meta-${on ? 'on' : 'off'}`}`);
+}
+
+/** PR-13: read-only check (asks Meta for the dataset id; sends no event). */
+export async function checkMeta(): Promise<void> {
+  await requireAdmin();
+  const { checkMetaConnection } = await import('@/lib/lp/meta-capi-run');
+  const r = await checkMetaConnection();
+  const qs = new URLSearchParams(r.ok ? { mcheck: 'ok' } : { mcheck: 'fail', why: r.result.slice(0, 300) });
+  redirect(`/admin/conversions?${qs}`);
+}
+
+/** PR-13: failed Meta rows → waiting again (only while sending is on; same event id, so never counted twice). */
+export async function replayMeta(): Promise<void> {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.schema('lp').rpc('agent_outbox_replay', { p_destination: 'meta_capi' });
+  redirect(`/admin/conversions?${error ? 'e=failed' : `ok=replayed-meta&n=${Number(data ?? 0)}`}`);
+}

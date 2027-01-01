@@ -377,7 +377,7 @@ ACTION           Pause A07-H1 (G1 toggle). No budget change.
 | 6 | PR-08 | Outbox → GA4 MP; Google offline CSV builder; rules table + evaluator; daily report | Measurement | Step 10–11 green; report email received |
 | 7 | PR-09 | `scripts/e2e-synthetic.ts` + `acceptance_test_passed_at`; runbook docs | **Spend gate** | All 12 steps green on preview, then G6 merge |
 
-**Weeks 2–4 hardening**: PR-10 nightly encrypted backup (pg_dump → age → GitHub Actions artifact, 30-day keep) + restore drill · PR-11 creative registry UI + linter · PR-12 Google Ads offline upload via the Data Manager API (policy check done Dec 30 2026; the Google Ads API upload is closed to new integrations since Jun 15 2026) · PR-13 Meta CAPI (after dataset category check) · PR-14 SEO generator + gate + sitemap noindex · PR-15 AI-visibility tables + Gemini runner · PR-16 retention sweeper + deletion request admin flow · PR-17 Book of Business import + nightly Sheet export · PR-18 Twilio bridge (only if T-05p fired) · PR-19 KA/RU consent + disclaimer versions (human-reviewed, G2) · PR-20 audit-log chain verifier job.
+**Weeks 2–4 hardening**: PR-10 nightly encrypted backup (pg_dump → age → GitHub Actions artifact, 30-day keep) + restore drill · PR-11 creative registry UI + linter · PR-12 Google Ads offline upload via the Data Manager API (policy check done Dec 30 2026; the Google Ads API upload is closed to new integrations since Jun 15 2026) · PR-13 Meta CAPI (`qualified_call` only, fbc only, action_source phone_call; sends nothing until the agent records the dataset category check on /admin/conversions) · PR-14 SEO generator + gate + sitemap noindex · PR-15 AI-visibility tables + Gemini runner · PR-16 retention sweeper + deletion request admin flow · PR-17 Book of Business import + nightly Sheet export · PR-18 Twilio bridge (only if T-05p fired) · PR-19 KA/RU consent + disclaimer versions (human-reviewed, G2) · PR-20 audit-log chain verifier job.
 
 Every PR: branch → preview deploy → acceptance listed above → you approve → merge (G6). Claude Code never runs `supabase db push` against production.
 
@@ -454,7 +454,7 @@ If any touch happened after suppression: stop all sends (disable router), insert
 | A-3 | Email allowed as a field (K-06) | Decision | You choose |
 | A-4 | Pinnacle/carrier SOA policy vs CMS 48-h removal | U | Email Pinnacle compliance |
 | A-5 | "No counts" disclaimer version for unrecounted areas | U | Pinnacle reply (open item) |
-| A-6 | Meta insurance = Financial Products SAC; dataset restriction level | U (secondary) | Events Manager → Data restrictions screenshot |
+| A-6 | Meta insurance = Financial Products SAC; dataset restriction level | U (secondary) | Events Manager → Data restrictions screenshot; recorded as `app_config.measurement.meta_capi.dataset_check` (PR-13), which gates every send |
 | A-7 | Google health/insurance rules for enhanced conversions | CHECKED Dec 30 2026 | Customer data policies: health/medical information is a sensitive category, not allowed for enhanced conversions; personalized ads: Customer Match not supported for health. Insurance/Medicare not named either way, so treated as health. Decision: GCLID-only upload (PR-12), enhanced conversions and Customer Match stay off. New offline integrations must use the Data Manager API since Jun 15 2026, so PR-12 uses it, not the Google Ads API. |
 | A-8 | 10DLC timeline + fees | U | Twilio pricing page |
 | A-9 | Supabase free-tier limits, backups, encryption detail | U | Supabase pricing + security docs |
