@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { collectContentExpiryWarnings, collectContentFailures } from './content-guard';
+import { collectSeoGateFailures, seoGateWarnings } from './seo-gate-pages';
 import { collectTpmoCountWarnings, collectTpmoFailures } from './tpmo-guard';
 
 /**
@@ -50,6 +51,7 @@ export type GuardSection = {
 const CHECKS: ReadonlyArray<() => GuardSection | null> = [
   collectContentFailures,
   collectTpmoFailures,
+  collectSeoGateFailures,
 ];
 
 function runBuildGuards(): void {
@@ -106,6 +108,11 @@ function printBuildWarnings(): void {
     console.warn(
       ['', 'Build warning: TPMO disclaimer counts need attention.', ...warnings.map((w) => `  ! ${w}`), ''].join('\n'),
     );
+  }
+
+  const seo = seoGateWarnings();
+  if (seo.length > 0) {
+    console.warn(['', 'Build warning: SEO page gate.', ...seo.map((w) => `  ! ${w}`), ''].join('\n'));
   }
 
   const expiring = collectContentExpiryWarnings();

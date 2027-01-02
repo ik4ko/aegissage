@@ -13,7 +13,7 @@
     "test:digest": "node scripts/test-digest.mjs",
     "test:math": "node scripts/test-medicare-math.mjs",
     "test:score": "node --experimental-strip-types scripts/test-lead-score.mjs",
-    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router && npm run test:lp-agent-forms && npm run test:lp-measure && npm run test:lp-acceptance && npm run test:lp-creative && npm run test:lp-google-ads && npm run test:lp-meta-capi",
+    "test": "npm run test:math && npm run test:score && npm run test:digest && npm run test:frontmatter && npm run test:forms && npm run test:glossary && npm run test:locations && npm run test:questions && npm run test:partners && npm run test:videos && npm run test:alerts && npm run test:lp-consent && npm run test:lp-intake && npm run test:lp-tpmo && npm run test:lp-router && npm run test:lp-agent-forms && npm run test:lp-measure && npm run test:lp-acceptance && npm run test:lp-creative && npm run test:lp-google-ads && npm run test:lp-meta-capi && npm run test:seo-gate",
     "test:partners": "node --experimental-strip-types --no-warnings scripts/test-partner-request.mjs",
     "test:questions": "node --experimental-strip-types --no-warnings scripts/test-medicare-questions.mjs",
     "test:locations": "node --experimental-strip-types --no-warnings scripts/test-location-pages.mjs",
@@ -37,6 +37,9 @@
     "test:lp-creative": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-lp-creative.mjs",
     "test:lp-google-ads": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-lp-google-ads.mjs",
     "test:lp-meta-capi": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-lp-meta-capi.mjs",
+    "gen:page": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/gen-page.ts",
+    "seo:gate": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/seo-gate.ts",
+    "test:seo-gate": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/test-seo-gate.mjs",
     "lint:creative": "node --experimental-strip-types --no-warnings --import ./scripts/lp-ts-hooks.mjs scripts/lint-creative.ts"
   },
   "dependencies": {

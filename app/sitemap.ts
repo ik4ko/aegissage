@@ -3,6 +3,7 @@ import { getVideos } from '@/lib/videos';
 import { getAllArticles } from '@/lib/content';
 import { planStates } from '@/lib/states';
 import { locationLandings } from '@/lib/locations';
+import { isIndexableLocation } from '@/lib/seo-gate-pages';
 import { site } from '@/lib/site';
 import { LANGUAGE_PAGE_PATHS, publishedLocales } from '@/lib/language-pages';
 import { GLOSSARY_REVIEWED } from '@/lib/medicare-glossary';
@@ -128,7 +129,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Local landings are derived from lib/locations.ts rather than listed by
   // hand, so a new location page cannot be added and then forgotten here.
-  const locations: MetadataRoute.Sitemap = locationLandings.map((location) => ({
+  // A generated page the SEO gate holds back (lib/seo-gate.ts) is noindex
+  // and left out here automatically; drafts are not in locationLandings.
+  const locations: MetadataRoute.Sitemap = locationLandings
+    .filter((location) => isIndexableLocation(location.slug))
+    .map((location) => ({
     url: `${site.url}/medicare-${location.slug}`,
     changeFrequency: 'monthly',
     priority: 0.9,

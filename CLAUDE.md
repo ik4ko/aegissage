@@ -119,6 +119,11 @@ Do not publish this list or derive a count from it; counts come from the recount
   in English, and stay marked for native review until Erekle (Georgian) or a
   fluent reviewer (Russian) signs off in the frontmatter.
 - No fake reviews, no review incentives, no undisclosed forum posting.
+- New local pages: `npm run gen:page` (drafts only, never copy) and the SEO
+  gate in lib/seo-gate.ts. A generated page that fails the gate is noindex
+  and out of the sitemap automatically; pages live before PR-14 are
+  report-only. Never set `reviewed` or `faqProvenance` for Erekle: those
+  are his sign-off and his real-call questions. At most 5 new pages a week.
 
 ## Reference hub (glossary, enrollment calendar, linking)
 - /medicare-glossary reads lib/medicare-glossary.ts: 39 terms, each 2 to 3
