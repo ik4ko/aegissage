@@ -142,9 +142,9 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
   const crumbs = [
     { name: 'Home', url: `${site.url}/` },
     ...(parent
-      ? [{ name: `Medicare in ${parent.name}`, url: `${site.url}/medicare-${parent.slug}` }]
+      ? [{ name: parent.linkLabel ?? `Medicare in ${parent.name}`, url: `${site.url}/medicare-${parent.slug}` }]
       : []),
-    { name: `Medicare in ${location.name}`, url },
+    { name: location.linkLabel ?? `Medicare in ${location.name}`, url },
   ];
 
   /*
@@ -203,7 +203,7 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
                   href={`/medicare-${parent.slug}`}
                   className="font-semibold text-navy underline decoration-ember decoration-2 underline-offset-4 hover:text-navy-deep"
                 >
-                  Medicare in {parent.name}
+                  {parent.linkLabel ?? `Medicare in ${parent.name}`}
                 </Link>
               </p>
             ) : null}
@@ -215,6 +215,21 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
               {location.intro}
             </p>
             <ContactActions where={`location-${location.slug}`} className="mt-8" size="lg" />
+            {/*
+              Author + reviewer block (spec §8). Shown only when Erekle has
+              set `reviewed` for this page: the date is his sign-off, so a
+              page without it shows no date rather than an invented one.
+            */}
+            {location.reviewed ? (
+              <p className="mt-6 text-base text-ink-soft">
+                Written and reviewed by{' '}
+                <Link href="/about" className="font-semibold text-navy underline underline-offset-4">
+                  {advisor.name}
+                </Link>
+                , licensed insurance broker, NPN {advisor.npn}. Reviewed{' '}
+                <time dateTime={location.reviewed}>{formatCountDate(location.reviewed)}</time>.
+              </p>
+            ) : null}
           </div>
           <TrustBar className="mt-9 max-w-3xl" />
         </div>
@@ -340,7 +355,7 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
                         href={`/medicare-${child.slug}`}
                         className="flex min-h-touch items-center rounded-xl border-2 border-line bg-cream px-4 text-base font-semibold text-ink-soft hover:border-navy/50 hover:text-navy"
                       >
-                        Medicare in {child.name}
+                        {child.linkLabel ?? `Medicare in ${child.name}`}
                       </Link>
                     </li>
                   ))}
@@ -364,7 +379,7 @@ export function LocationLandingPage({ location }: { location: LocationLanding })
                         href={`/medicare-${peer.slug}`}
                         className="flex min-h-touch items-center rounded-xl border border-line bg-cream px-4 text-base text-ink-soft hover:border-navy/40 hover:text-navy"
                       >
-                        Medicare in {peer.name}
+                        {peer.linkLabel ?? `Medicare in ${peer.name}`}
                       </Link>
                     </li>
                   ))}

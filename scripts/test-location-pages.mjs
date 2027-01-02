@@ -31,7 +31,7 @@ registerHooks({
   },
 });
 
-const { locationLandings } = await import('../lib/locations.ts');
+const { locationLandings, countyOf } = await import('../lib/locations.ts');
 const { ROUTE_TPMO_AREAS, usesFallbackScope, tpmoAreasFor } = await import('../lib/tpmo.ts');
 
 const MAX_OVERLAP = 0.3;
@@ -113,7 +113,7 @@ for (const town of towns) {
 
   // 4. TPMO scope outside Bergen County
   const path = `/medicare-${town.slug}`;
-  const inBergen = town.parentSlug === 'bergen-county';
+  const inBergen = countyOf(town) === 'Bergen County';
   check(`${town.slug}: TPMO scope`, () => {
     if (inBergen) {
       assert.ok(!(path in ROUTE_TPMO_AREAS), 'a Bergen town uses the Bergen count as its own');

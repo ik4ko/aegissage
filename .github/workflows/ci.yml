@@ -90,6 +90,16 @@ jobs:
       - name: Meta Conversions API tests
         run: npm run test:lp-meta-capi
 
+      # Lead machine PR-14: SEO page gate (rules S-01..S-10), the page
+      # generator, and "no page live before PR-14 is ever de-indexed".
+      - name: SEO page gate tests
+        run: npm run test:seo-gate
+
+      # Prints the gate report for every local page; exits 1 only when a
+      # published generated page is held back (noindex, not in the sitemap).
+      - name: SEO page gate report
+        run: npm run seo:gate
+
       # Every lp migration on a throwaway local Postgres (preinstalled on the
       # runner) + the SQL assertions (append-only, consent, intake, TPMO
       # mirror, router, Call tap, function privileges). Never touches Supabase.

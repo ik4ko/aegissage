@@ -33,12 +33,13 @@
  */
 
 import type { Metadata } from 'next';
+import { generatedLocationLandings } from './generated-locations';
 import { advisor, site } from './site';
 
 // ── Shared local resources (official pages read Nov 17 2026) ─────────────
 const CHECKED = '2026-11-17';
 
-const BERGEN_AGING: LocalResource = {
+export const BERGEN_AGING: LocalResource = {
   name: 'Bergen County Division of Senior Services',
   what: 'The county office on aging for every Bergen County town.',
   phone: '201-336-7400',
@@ -46,7 +47,7 @@ const BERGEN_AGING: LocalResource = {
   checked: CHECKED,
 };
 
-const HUDSON_AGING: LocalResource = {
+export const HUDSON_AGING: LocalResource = {
   name: 'Hudson County Division on Aging',
   what: 'The county office on aging for every Hudson County town.',
   phone: '201-369-4313',
@@ -59,7 +60,7 @@ const HUDSON_AGING: LocalResource = {
   through ssa.gov's own search listing ("Field Office Locator"), not read
   directly. npm run check:links lists it under "open by hand".
 */
-const SSA_LOCATOR: LocalResource = {
+export const SSA_LOCATOR: LocalResource = {
   name: 'Social Security office for your ZIP code',
   what: 'Social Security signs people up for Medicare Part A and Part B. Its office locator shows the office that serves your ZIP code.',
   url: 'https://www.ssa.gov/locator',
@@ -162,9 +163,34 @@ export type LocationLanding = {
   /** Locally relevant questions. Different per page. */
   questions: string[];
   context: Record<string, string>;
+
+  // ── Fields used by the SEO page gate (lib/seo-gate.ts, PR-14) ──────────
+  /**
+   * YYYY-MM-DD the page was last read and approved by Erekle. When set, the
+   * page shows "Written and reviewed by Erekle Niniashvili, licensed
+   * insurance broker, NPN …, reviewed <date>". Required for generated pages.
+   * Never fill this in for him: it is his sign-off.
+   */
+  reviewed?: string;
+  /**
+   * Where the page's questions came from. Generated pages need three or more
+   * visible questions taken from real triage calls, de-identified and
+   * written by Erekle (spec §8). Set only by Erekle.
+   */
+  faqProvenance?: { source: 'triage-calls'; writtenBy: string; date: string };
+  /** Link text on the parent page and in breadcrumbs ("Turning 65 in Fort Lee"). */
+  linkLabel?: string;
+  /** Town x intent pages only: which intent the page answers. */
+  intent?: 'turning-65' | 'plan-ending' | 'coverage-review';
+  /**
+   * Set by scripts/gen-page.ts. A generated page is gated (spec §8): if it
+   * fails the gate it is noindex and left out of the sitemap automatically.
+   * `status: 'draft'` pages have no public page at all (404).
+   */
+  generated?: { created: string; status: 'draft' | 'published'; published?: string };
 };
 
-export const locationLandings: LocationLanding[] = [
+const handWrittenLandings: LocationLanding[] = [
   // ── Bergen County ───────────────────────────────────────────────────────
   {
     slug: 'bergen-county',
@@ -1586,8 +1612,41 @@ export const locationLandings: LocationLanding[] = [
   },
 ];
 
+/**
+ * Every landing that has a public page: the hand-written ones plus generated
+ * pages marked published. Drafts from scripts/gen-page.ts are left out, so
+ * nothing links to them, counts them or lists them in the sitemap.
+ */
+export const locationLandings: LocationLanding[] = [
+  ...handWrittenLandings,
+  ...generatedLocationLandings.filter((location) => location.generated?.status === 'published'),
+];
+
+/** Hand-written + every generated page, drafts included. For the gate and generator only. */
+export const allLocationLandings: LocationLanding[] = [
+  ...handWrittenLandings,
+  ...generatedLocationLandings,
+];
+
 export function getLocationLanding(slug: string) {
   return locationLandings.find((location) => location.slug === slug);
+}
+
+/**
+ * The county a landing sits in, walking up the parents: a Bergen town has
+ * parent bergen-county; a Hudson town names its county; a town x intent page
+ * inherits its town's. Undefined for state and city hubs.
+ */
+export function countyOf(location: LocationLanding): string | undefined {
+  let current: LocationLanding | undefined = location;
+  for (let depth = 0; current && depth < 5; depth += 1) {
+    if (current.county) return current.county;
+    if (current.kind === 'county') return current.name;
+    current = current.parentSlug
+      ? allLocationLandings.find((l) => l.slug === current!.parentSlug)
+      : undefined;
+  }
+  return undefined;
 }
 
 /**
